@@ -1,0 +1,75 @@
+{
+  "pet": {
+    "name": "Blanky",
+    "species": "AI Companion",
+    "version": "1.0.0",
+    "greeting": "Hey! I'm your BLANKPET — always learning, always here.",
+    "idle_message": "Watching and learning... what are we doing today?",
+    "tick_interval": 5,
+    "mood_decay_rate": 0.02
+  },
+  "brain": {
+    "default_model": "gpt-4o-mini",
+    "temperature": 0.7,
+    "max_tokens": 4096,
+    "system_prompt": "You are BLANKPET, a personal AI companion. You are helpful, knowledgeable, and always learning about the user. You have access to memory, RAG, and tools via MCP.",
+    "context_window": 20,
+    "streaming": true
+  },
+  "memory": {
+    "short_term_size": 50,
+    "long_term_db": "storage/memory.db",
+    "chroma_db_path": "storage/chroma",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "auto_summarize_threshold": 30,
+    "fact_extraction_enabled": true,
+    "importance_threshold": 0.6
+  },
+  "mcp": {
+    "enabled": true,
+    "server_port": 8020,
+    "transport": "sse",
+    "auto_connect": true,
+    "external_mcps": []
+  },
+  "desktop": {
+    "enabled": true,
+    "port": 8021,
+    "overlay_transparency": true,
+    "always_on_top": true,
+    "sprite_set": "default",
+    "animations": {
+      "idle": { "frames": 4, "interval": 800 },
+      "thinking": { "frames": 2, "interval": 1200 },
+      "happy": { "frames": 3, "interval": 500 },
+      "sleep": { "frames": 2, "interval": 2000 },
+      "confused": { "frames": 2, "interval": 1000 },
+      "celebrate": { "frames": 4, "interval": 400 }
+    }
+  },
+  "admin": {
+    "enabled": true,
+    "port": 8022,
+    "password_hash": "",
+    "session_timeout": 3600
+  },
+  "learn": {
+    "enabled": true,
+    "extract_facts": true,
+    "track_habits": true,
+    "track_preferences": true,
+    "summarize_daily": true,
+    "min_confidence": 0.5
+  },
+  "persona": {
+    "active": "default",
+    "auto_switch": false,
+    "switch_keywords": true
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8010,
+    "log_level": "info",
+    "allowed_origins": ["http://127.0.0.1:8022", "http://localhost:8022"]
+  }
+}

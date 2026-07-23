@@ -1,0 +1,93 @@
+{
+  "providers": [
+    {
+      "id": "openai-gpt4o-mini",
+      "name": "OpenAI GPT-4o Mini",
+      "type": "openai",
+      "api_key": "",
+      "model": "gpt-4o-mini",
+      "base_url": "https://api.openai.com/v1",
+      "priority": 1,
+      "enabled": true,
+      "max_retries": 2,
+      "timeout": 30,
+      "capabilities": ["chat", "function_calling", "vision", "json_mode"]
+    },
+    {
+      "id": "openai-gpt4o",
+      "name": "OpenAI GPT-4o",
+      "type": "openai",
+      "api_key": "",
+      "model": "gpt-4o",
+      "base_url": "https://api.openai.com/v1",
+      "priority": 2,
+      "enabled": false,
+      "max_retries": 2,
+      "timeout": 45,
+      "capabilities": ["chat", "function_calling", "vision", "json_mode"]
+    },
+    {
+      "id": "anthropic-claude3",
+      "name": "Anthropic Claude 3.5 Sonnet",
+      "type": "anthropic",
+      "api_key": "",
+      "model": "claude-3-5-sonnet-20241022",
+      "base_url": "https://api.anthropic.com/v1",
+      "priority": 3,
+      "enabled": false,
+      "max_retries": 2,
+      "timeout": 45,
+      "capabilities": ["chat", "function_calling", "vision"]
+    },
+    {
+      "id": "google-gemini",
+      "name": "Google Gemini Pro",
+      "type": "google",
+      "api_key": "",
+      "model": "gemini-1.5-pro",
+      "base_url": "https://generativelanguage.googleapis.com/v1",
+      "priority": 4,
+      "enabled": false,
+      "max_retries": 1,
+      "timeout": 30,
+      "capabilities": ["chat", "function_calling", "vision"]
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter (any model)",
+      "type": "openai",
+      "api_key": "",
+      "model": "meta-llama/llama-3.3-70b-instruct",
+      "base_url": "https://openrouter.ai/api/v1",
+      "priority": 5,
+      "enabled": false,
+      "max_retries": 1,
+      "timeout": 60,
+      "capabilities": ["chat", "function_calling"]
+    },
+    {
+      "id": "ollama-local",
+      "name": "Ollama (Local)",
+      "type": "ollama",
+      "api_key": "",
+      "model": "qwen2.5:7b",
+      "base_url": "http://127.0.0.1:11434",
+      "priority": 99,
+      "enabled": true,
+      "is_fallback": true,
+      "max_retries": 1,
+      "timeout": 120,
+      "capabilities": ["chat"],
+      "fallback_models": ["qwen2.5:7b", "qwen2.5:3b", "llama3.2:3b", "gemma3:4b", "hermes3:latest"]
+    }
+  ],
+  "settings": {
+    "auto_failover": true,
+    "failover_delay": 1.0,
+    "health_check_interval": 60,
+    "rate_limit_rpm": 60,
+    "rate_limit_tpm": 100000,
+    "log_failures": true,
+    "prefer_local": false
+  }
+}

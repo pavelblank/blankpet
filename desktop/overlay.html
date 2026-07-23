@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLANKPET — AI Companion</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+body {
+  background: transparent !important;
+  overflow: hidden;
+  font-family: 'Segoe UI', -apple-system, sans-serif;
+  width: 100vw;
+  height: 100vh;
+  cursor: default;
+}
+#pet-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 280px;
+  height: 320px;
+  pointer-events: auto;
+  z-index: 999999;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#pet-container:hover { transform: scale(1.05); }
+#pet-container.dragging { transition: none; transform: scale(0.95); opacity: 0.8; }
+#pet-container.sleeping { opacity: 0.6; }
+#pet-sprite {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+  display: block;
+  image-rendering: pixelated;
+  cursor: grab;
+  position: relative;
+}
+#pet-sprite:active { cursor: grabbing; }
+#speech-bubble {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 140px;
+  max-width: 220px;
+  font-size: 12px;
+  color: #1a1a1a;
+  line-height: 1.5;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  text-align: center;
+  word-wrap: break-word;
+}
+#speech-bubble.show { opacity: 1; top: -80px; }
+#speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid rgba(255,255,255,0.95);
+}
+#emotion-overlay {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 20px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+#emotion-overlay.show { opacity: 1; transform: scale(1.2); }
+#mood-indicator {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  height: 6px;
+}
+#mood-indicator span {
+  width: 6px;
+  height: 100%;
+  border-radius: 3px;
+  transition: all 0.5s ease;
+}
+#stats-bar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  color: #666;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+#pet-container:hover #stats-bar { opacity: 1; }
+#status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(0,0,0,0.05);
+  z-index: 999999;
+}
+#status-bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
+  transition: width 0.5s ease;
+  width: 0%;
+}
+#chat-input {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 12px;
+  width: 250px;
+  outline: none;
+  font-family: inherit;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateX(20px);
+  pointer-events: none;
+}
+#chat-input:focus, #chat-input.show { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@keyframes bounce { 0%,100%{transform:translateY(0) scale(1,1)} 30%{transform:translateY(-20px) scale(1,0.9)} 50%{transform:translateY(5px) scale(0.95,1.05)} 70%{transform:translateY(-8px) scale(1,0.97)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px) rotate(-5deg)} 75%{transform:translateX(5px) rotate(5deg)} }
+@keyframes celebrate { 0%{transform:scale(1) rotate(0deg)} 25%{transform:scale(1.2) rotate(-10deg)} 50%{transform:scale(1.1) rotate(10deg)} 75%{transform:scale(1.2) rotate(-5deg)} 100%{transform:scale(1) rotate(0deg)} }
+@keyframes sparkle { 0%{opacity:0;transform:scale(0.5)} 50%{opacity:1;transform:scale(1.2)} 100%{opacity:0;transform:scale(0.5)} }
+@keyframes heart { 0%{opacity:0;transform:translateY(0) scale(0.5)} 50%{opacity:1;transform:translateY(-10px) scale(1)} 100%{opacity:0;transform:translateY(-20px) scale(0.5)} }
+@keyframes smoke { 0%{opacity:0.8;transform:scale(1)} 100%{opacity:0;transform:scale(2) translateY(-10px)} }
+@keyframes question { 0%{opacity:0;transform:scale(0.5) rotate(-10deg)} 50%{opacity:1;transform:scale(1.1) rotate(10deg)} 100%{opacity:0;transform:scale(0.5)} }
+.anim-float { animation: float 3s ease-in-out infinite; }
+.anim-pulse { animation: pulse 2s ease-in-out infinite; }
+.anim-bounce { animation: bounce 0.8s ease; }
+.anim-shake { animation: shake 0.5s ease; }
+.anim-celebrate { animation: celebrate 0.6s ease; }
+.anim-sleep { animation: float 6s ease-in-out infinite; opacity: 0.7; }
+.emote-sparkle { animation: sparkle 0.6s ease-out forwards; }
+.emote-heart { animation: heart 0.9s ease-out forwards; }
+.emote-smoke { animation: smoke 0.8s ease-out forwards; }
+.emote-question { animation: question 0.8s ease-out forwards; }
+.sprite-body { transition: all 0.3s ease; }
+</style>
+</head>
+<body>
+<div id="status-bar"><div class="fill" id="status-fill"></div></div>
+<div id="pet-container">
+  <div id="speech-bubble" class="">Hey there!</div>
+  <div id="emotion-overlay"></div>
+  <svg id="pet-sprite" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <ellipse class="sprite-body" id="body" cx="60" cy="75" rx="35" ry="30" fill="#6366f1"/>
+    <circle class="sprite-body" id="head" cx="60" cy="40" r="28" fill="#6366f1"/>
+    <ellipse class="sprite-body" id="left-eye" cx="48" cy="36" rx="5" ry="6" fill="#fff"/>
+    <ellipse class="sprite-body" id="right-eye" cx="72" cy="36" rx="5" ry="6" fill="#fff"/>
+    <circle id="left-pupil" cx="49" cy="37" r="2.5" fill="#1a1a2e"/>
+    <circle id="right-pupil" cx="73" cy="37" r="2.5" fill="#1a1a2e"/>
+    <path id="mouth" d="M 52 48 Q 60 54 68 48" stroke="#4f46e5" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="38" cy="44" rx="5" ry="3" fill="#c7d2fe" opacity="0.5"/>
+    <ellipse cx="82" cy="44" rx="5" ry="3" fill="#c7d2fe" opacity="0.5"/>
+    <ellipse cx="35" cy="22" rx="10" ry="12" fill="#6366f1" transform="rotate(-15 35 22)"/>
+    <ellipse cx="85" cy="22" rx="10" ry="12" fill="#6366f1" transform="rotate(15 85 22)"/>
+    <ellipse cx="36" cy="23" rx="6" ry="7" fill="#a78bfa" opacity="0.3" transform="rotate(-15 36 23)"/>
+    <ellipse cx="84" cy="23" rx="6" ry="7" fill="#a78bfa" opacity="0.3" transform="rotate(15 84 23)"/>
+    <ellipse cx="28" cy="75" rx="10" ry="6" fill="#6366f1" transform="rotate(20 28 75)"/>
+    <ellipse cx="92" cy="75" rx="10" ry="6" fill="#6366f1" transform="rotate(-20 92 75)"/>
+    <ellipse cx="45" cy="100" rx="12" ry="6" fill="#6366f1"/>
+    <ellipse cx="75" cy="100" rx="12" ry="6" fill="#6366f1"/>
+    <path id="tail" d="M 90 68 Q 108 65 110 45 Q 112 30 105 28" stroke="#6366f1" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g id="sparkle" opacity="0"><path d="M 35 20 L 37 26 L 43 28 L 37 30 L 35 36 L 33 30 L 27 28 L 33 26 Z" fill="#fbbf24"/></g>
+  </svg>
+  <div id="mood-indicator">
+    <span style="background:#6366f1;opacity:0.3"></span>
+    <span style="background:#8b5cf6;opacity:0.5"></span>
+    <span style="background:#a78bfa;opacity:0.8"></span>
+  </div>
+  <div id="stats-bar">
+    <span id="stat-mood">Mood: 80</span>
+    <span id="stat-energy">Energy: 80</span>
+    <span id="stat-hunger">Hunger: 30</span>
+  </div>
+  <div style="text-align:center;margin-top:8px;font-size:11px;color:rgba(255,255,255,0.4)">Click me! Double-click to chat</div>
+</div>
+<input id="chat-input" type="text" placeholder="Talk to BLANKPET..." autocomplete="off">
+<script src="renderer.js"></script>
+</body>
+</html>

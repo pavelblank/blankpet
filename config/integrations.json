@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "check_interval": 60,
+  "modules": {
+    "calendar": { "enabled": true, "sync_interval": 300 },
+    "reminders": { "enabled": true, "default_lead_time": 15, "max_daily": 20 },
+    "todo": { "enabled": true },
+    "finance": { "enabled": true, "financialpet_url": "" },
+    "health": {
+      "enabled": true, "stand_interval": 45, "water_goal": 8,
+      "sleep_schedule": { "start": "23:00", "end": "07:00" },
+      "exercise_days": ["Monday", "Wednesday", "Friday"],
+      "quiet_hours": { "start": "22:00", "end": "08:00" }
+    },
+    "social": { "enabled": true, "birthday_lead_days": 3, "contact_frequency_days": 30 },
+    "briefing": { "enabled": true, "morning_time": "07:30", "evening_time": "21:00" },
+    "notifications": { "enabled": true, "desktop": true, "sound": true },
+    "news": { "enabled": true, "topics": ["technology", "ai", "science"] },
+    "email": { "enabled": true, "smtp_host": "", "smtp_port": 587, "smtp_user": "", "smtp_password": "", "from_name": "BLANKPET" }
+  }
+}

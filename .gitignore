@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+.tmp.driveupload/
+*.pyc
+*.pyo
+storage/
+memory/
+.DS_Store
+*.log
+nul
+pet.py.bak

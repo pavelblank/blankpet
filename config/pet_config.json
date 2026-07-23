@@ -1,0 +1,20 @@
+{
+  "name": "POMPOM",
+  "size": 0.5,
+  "colors": {
+    "body": "#32324e",
+    "outline": "#9e99ff",
+    "ear": "#c9b8ff",
+    "cheek": "#973726",
+    "eye": "#d94a4a",
+    "nose": "#c7d2fe"
+  },
+  "sounds": {
+    "enabled": true
+  },
+  "accessories": {
+    "hat": "crown",
+    "bow": "red",
+    "glasses": true
+  }
+}
