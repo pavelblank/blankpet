@@ -1452,7 +1452,7 @@ def run_pet():
         try: root.wm_attributes("-transparentcolor", "#010101"); root.configure(bg="#010101")
         except: root.configure(bg="black")
     root.overrideredirect(True)
-    W, H = 220, 300  # Smaller window size
+    W, H = 280, 320  # Increased for better message display
     sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
     root.geometry(f"{W}x{H}+{sw-W-50}+{sh-H-100}")
 
@@ -1629,7 +1629,7 @@ def run_pet():
         canvas.delete("bubble")
         # Calculate bubble dimensions for large messages
         words = text.split(); lines, line = [], ""
-        max_chars_per_line = 30  # Allow longer lines
+        max_chars_per_line = 40  # Increased for wider window
         for w in words:
             if len(line + " " + w) > max_chars_per_line:
                 lines.append(line.strip()); line = w
@@ -1638,9 +1638,9 @@ def run_pet():
         if line: lines.append(line.strip())
         num_lines = len(lines)  # No hard line limit, expand as needed
 
-        # Bubble height: 20px base + 18px per line + padding
-        bh = 30 + num_lines * 18
-        by = max(8, 8)
+        # Bubble height: 25px base + 20px per line (increased for new size)
+        bh = 35 + num_lines * 20
+        by = max(10, 10)
 
         # Auto-calculate duration: 5-8 seconds MINIMUM depending on message size
         if dur is None:
@@ -1657,9 +1657,9 @@ def run_pet():
             # Cap at 120 seconds max
             dur = min(calculated_dur, 120000)
 
-        canvas.create_rectangle(15, by, W-15, by+bh, fill="white", outline="#ddd", tags="bubble", width=2)
-        canvas.create_polygon(W//2-5, by+bh, W//2+5, by+bh, W//2, by+bh+10, fill="white", tags="bubble")
-        canvas.create_text(W//2, by+bh//2, text="\n".join(lines), fill="#1a1a2e", font=("Segoe UI", 11, "bold"), tags="bubble", width=W-50)
+        canvas.create_rectangle(12, by, W-12, by+bh, fill="white", outline="#ddd", tags="bubble", width=2)
+        canvas.create_polygon(W//2-5, by+bh, W//2+5, by+bh, W//2, by+bh+12, fill="white", tags="bubble")
+        canvas.create_text(W//2, by+bh//2, text="\n".join(lines), fill="#1a1a2e", font=("Segoe UI", 11, "bold"), tags="bubble", width=W-40)
         if bubble_t[0]: root.after_cancel(bubble_t[0])
         bubble_t[0] = root.after(dur, lambda: canvas.delete("bubble"))
 
