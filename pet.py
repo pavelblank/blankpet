@@ -1721,104 +1721,50 @@ def run_pet():
         threading.Thread(target=run, daemon=True).start()
 
     # Chat - PERSISTENT WINDOW (stays open)
-    chat_win = [None]
-    chat_text = [None]
     def toggle_chat():
-        if chat_win[0] and chat_win[0].winfo_exists():
-            chat_win[0].destroy(); chat_win[0] = None; chat_text[0] = None
-            return
-        # Create persistent chat window (positioned to the right of pet or center if not enough space)
-        cw = tk.Toplevel(root)
-        cw.overrideredirect(True)
-        cw.attributes("-topmost", True)
-        # Position: try right side first, fallback to left or center
-        pet_x = root.winfo_x()
-        pet_y = root.winfo_y()
-        screen_w = root.winfo_screenwidth()
-        chat_w, chat_h = 400, 300
-        # If pet is on right half of screen, position chat to the left
-        if pet_x > screen_w // 2:
-            chat_x = max(10, pet_x - chat_w - 20)
+        """Simple compact chat - 1-2 line input, response in bubble."""
+        # Create compact input dialog (no persistent window)
+        dlg = tk.Toplevel(root)
+        dlg.overrideredirect(True)
+        dlg.attributes("-topmost", True)
+        dlg.configure(bg="#1a1a24")
+
+        # Position below pet
+        pet_x, pet_y = root.winfo_x(), root.winfo_y()
+        screen_h = root.winfo_screenheight()
+        dlg_w, dlg_h = 320, 70
+
+        if pet_y + H + dlg_h + 20 < screen_h:
+            dlg_y = pet_y + H + 10
         else:
-            # Position to the right (280 is current pet window width)
-            chat_x = min(pet_x + 280 + 20, screen_w - chat_w - 10)
-        # Clamp Y to screen bounds
-        chat_y = max(10, min(pet_y, root.winfo_screenheight() - chat_h - 10))
-        cw.geometry(f"{chat_w}x{chat_h}+{int(chat_x)}+{int(chat_y)}")
-        cw.configure(bg="#1a1a24")
+            dlg_y = max(10, pet_y - dlg_h - 10)
+        dlg_x = max(10, min(pet_x + W//2 - dlg_w//2, root.winfo_screenwidth() - dlg_w - 10))
+
+        dlg.geometry(f"{dlg_w}x{dlg_h}+{int(dlg_x)}+{int(dlg_y)}")
 
         # Title
-        title = tk.Label(cw, text="Chat with Pet", bg="#2a2a3a", fg="white", font=("Segoe UI", 10, "bold"), pady=8)
-        title.pack(fill="x")
+        title = tk.Label(dlg, text="Chat", bg="#2a2a3a", fg="white", font=("Segoe UI", 9, "bold"), pady=3)
+        title.pack(fill="x", padx=8)
 
-        # Conversation display (canvas for comic-style bubbles)
-        canvas_frame = tk.Frame(cw, bg="#1a1a24")
-        canvas_frame.pack(fill="both", expand=True, padx=8, pady=8)
+        # Input frame
+        inp_frame = tk.Frame(dlg, bg="#1a1a24")
+        inp_frame.pack(fill="both", expand=True, padx=8, pady=(0, 6))
 
-        # Scrollable canvas for messages
-        canvas_scroll = tk.Canvas(canvas_frame, bg="#1a1a24", highlightthickness=0)
-        scrollbar = tk.Scrollbar(canvas_frame, orient="vertical", command=canvas_scroll.yview)
-        scrollable_frame = tk.Frame(canvas_scroll, bg="#1a1a24")
-        scrollable_frame.bind("<Configure>", lambda e: canvas_scroll.configure(scrollregion=canvas_scroll.bbox("all")))
-        canvas_scroll.create_window((0, 0), window=scrollable_frame, anchor="nw")
-        canvas_scroll.configure(yscrollcommand=scrollbar.set)
-        canvas_scroll.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-        chat_text[0] = scrollable_frame
-
-        # Input and send button
-        input_frame = tk.Frame(cw, bg="#1a1a24")
-        input_frame.pack(fill="x", padx=8, pady=8)
-        entry = tk.Entry(input_frame, font=("Segoe UI", 11), bg="#22222e", fg="white", insertbackground="white", bd=1, relief="solid")
-        entry.pack(side="left", fill="both", expand=True, padx=(0, 8))
-
-        def add_message(who, msg):
-            """Add message as comic-style speech bubble."""
-            is_user = (who == "You")
-
-            # Create message bubble frame
-            bubble = tk.Frame(scrollable_frame, bg="#1a1a24")
-            bubble.pack(fill="x", pady=6)
-
-            # Message text with word wrap
-            max_width = 35
-            words = msg.split()
-            lines = []
-            current = ""
-            for word in words:
-                if len(current) + len(word) + 1 <= max_width:
-                    current += (" " if current else "") + word
-                else:
-                    if current: lines.append(current)
-                    current = word
-            if current: lines.append(current)
-            wrapped_text = "\n".join(lines)
-
-            if is_user:
-                # User message - RIGHT side (blue bubble)
-                label = tk.Label(bubble, text=wrapped_text, bg="#6366f1", fg="white",
-                                font=("Segoe UI", 9), padx=10, pady=6, wraplength=250, justify="left")
-                label.pack(anchor="e", padx=(0, 12))
-            else:
-                # Pet message - LEFT side (green bubble)
-                label = tk.Label(bubble, text=wrapped_text, bg="#22c55e", fg="black",
-                                font=("Segoe UI", 9), padx=10, pady=6, wraplength=250, justify="left")
-                label.pack(anchor="w", padx=(12, 0))
-
-            # Auto-scroll to bottom
-            canvas_scroll.yview_moveto(1)
+        # Input field
+        entry = tk.Entry(inp_frame, font=("Segoe UI", 10), bg="#22222e", fg="white",
+                        insertbackground="white", bd=1, relief="solid")
+        entry.pack(side="left", fill="both", expand=True, padx=(0, 6))
+        entry.focus_set()
 
         def send(e=None):
             msg = entry.get().strip()
             if not msg: return
-            entry.delete(0, "end")
+            dlg.destroy()
 
-            # Show user message immediately
-            add_message("You", msg)
             pet.state = "thinking"
             last_chat_time[0] = time.time()
 
-            # Get response instantly (cached)
+            # Get response
             try:
                 lower = msg.lower()
                 if "task" in lower: response = execute_command("task", msg.split(" ", 2)[-1] if len(msg.split()) > 2 else msg)
@@ -1830,26 +1776,20 @@ def run_pet():
                 elif "help" in lower: response = execute_command("help", "")
                 else: response = execute_command("chat", msg)
             except Exception as ex:
-                response = f"Oops: {str(ex)[:40]}"
+                response = f"Error: {str(ex)[:30]}"
 
-            # Show pet response immediately
-            root.after(100, lambda r=response: add_message("Pet", r))
-            root.after(0, lambda: show_bubble(response))
-            root.after(0, lambda: setattr(pet, "state", "happy"))
+            # Show response in bubble
+            root.after(100, lambda: show_bubble(response))
+            root.after(100, lambda: setattr(pet, "state", "happy"))
             root.after(2000, lambda: setattr(pet, "state", pet.compute_state()))
 
-        close_btn = tk.Button(input_frame, text="✕ Close", bg="#6b7280", fg="white", font=("Segoe UI", 9),
-                             command=lambda: (cw.destroy(), chat_win.__setitem__(0, None)), bd=0, relief="flat", padx=8, pady=4)
-        close_btn.pack(side="right", padx=(4, 0))
-
-        send_btn = tk.Button(input_frame, text="Send", bg="#6366f1", fg="white", font=("Segoe UI", 9, "bold"),
-                            command=send, bd=0, relief="flat", padx=12, pady=4)
-        send_btn.pack(side="right", padx=(0, 4))
+        # Send button
+        send_btn = tk.Button(inp_frame, text="Send", bg="#6366f1", fg="white",
+                           font=("Segoe UI", 9, "bold"), command=send, bd=0, relief="flat", padx=10, pady=2)
+        send_btn.pack(side="right")
 
         entry.bind("<Return>", send)
-        entry.bind("<Escape>", lambda e: (cw.destroy(), chat_win.__setitem__(0, None)))
-        entry.focus_set()
-        chat_win[0] = cw
+        entry.bind("<Escape>", lambda e: dlg.destroy())
 
     def do_action(action):
         last_chat_time[0] = time.time()  # don't interrupt after action
