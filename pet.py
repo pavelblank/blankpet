@@ -1503,7 +1503,8 @@ def run_pet():
         except:
             pass
 
-    current_pet = load_last_pet()
+    # Start with random character each time (instead of last used)
+    current_pet = random.choice(list(CHARACTERS.keys()))
     char_cache = [CHARACTERS[current_pet]]; char_name = [current_pet]
     save_current_pet(current_pet)
 
