@@ -1731,18 +1731,14 @@ def run_pet():
         dlg.attributes("-topmost", True)
         dlg.configure(bg="#1a1a24")
 
-        # Make 80% transparent (20% opaque)
-        try:
-            dlg.attributes("-alpha", 0.2)
-        except:
-            pass  # Transparency not supported on this platform
+        # Keep window opaque for text readability (plain box design)
 
         chat_dlg[0] = dlg  # Store reference so it can follow pet
 
         # Position below pet
         pet_x, pet_y = root.winfo_x(), root.winfo_y()
         screen_h = root.winfo_screenheight()
-        dlg_w, dlg_h = 320, 70
+        dlg_w, dlg_h = 320, 50  # Smaller height without title
 
         if pet_y + H + dlg_h + 20 < screen_h:
             dlg_y = pet_y + H + 10
@@ -1752,18 +1748,14 @@ def run_pet():
 
         dlg.geometry(f"{dlg_w}x{dlg_h}+{int(dlg_x)}+{int(dlg_y)}")
 
-        # Title
-        title = tk.Label(dlg, text="Chat", bg="#2a2a3a", fg="white", font=("Segoe UI", 9, "bold"), pady=3)
-        title.pack(fill="x", padx=8)
-
-        # Input frame
+        # Input frame (no title - just plain box)
         inp_frame = tk.Frame(dlg, bg="#1a1a24")
-        inp_frame.pack(fill="both", expand=True, padx=8, pady=(0, 6))
+        inp_frame.pack(fill="both", expand=True, padx=6, pady=6)
 
         # Input field
         entry = tk.Entry(inp_frame, font=("Segoe UI", 10), bg="#22222e", fg="white",
                         insertbackground="white", bd=1, relief="solid")
-        entry.pack(side="left", fill="both", expand=True, padx=(0, 6))
+        entry.pack(side="left", fill="both", expand=True, padx=(0, 4))
         entry.focus_set()
 
         def send(e=None):
@@ -1794,10 +1786,20 @@ def run_pet():
             root.after(100, lambda: setattr(pet, "state", "happy"))
             root.after(2000, lambda: setattr(pet, "state", pet.compute_state()))
 
+        # Button frame
+        btn_frame = tk.Frame(inp_frame, bg="#1a1a24")
+        btn_frame.pack(side="right", padx=(4, 0))
+
+        # Cancel button
+        cancel_btn = tk.Button(btn_frame, text="✕", bg="#6b7280", fg="white",
+                             font=("Segoe UI", 8, "bold"), command=lambda: (chat_dlg.__setitem__(0, None), dlg.destroy()),
+                             bd=0, relief="flat", padx=6, pady=1)
+        cancel_btn.pack(side="left", padx=(0, 2))
+
         # Send button
-        send_btn = tk.Button(inp_frame, text="Send", bg="#6366f1", fg="white",
-                           font=("Segoe UI", 9, "bold"), command=send, bd=0, relief="flat", padx=10, pady=2)
-        send_btn.pack(side="right")
+        send_btn = tk.Button(btn_frame, text="Send", bg="#6366f1", fg="white",
+                           font=("Segoe UI", 9, "bold"), command=send, bd=0, relief="flat", padx=8, pady=1)
+        send_btn.pack(side="left")
 
         entry.bind("<Return>", send)
         entry.bind("<Escape>", lambda e: (chat_dlg.__setitem__(0, None), dlg.destroy()))
@@ -2066,7 +2068,7 @@ def run_pet():
                     try:
                         pet_y = new_y
                         screen_h = root.winfo_screenheight()
-                        dlg_h = 70
+                        dlg_h = 50  # Smaller without title
                         dlg_w = 320
                         # Position below pet or above if not enough space
                         if pet_y + H + dlg_h + 20 < screen_h:
