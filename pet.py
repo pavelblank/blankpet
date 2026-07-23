@@ -1512,20 +1512,10 @@ def run_pet():
         char_cache[0] = c; char_name[0] = n
 
     def draw():
-        # Preserve bubble text before clearing
-        bubble_text = ""
-        try:
-            for item in canvas.find_withtag("bubble"):
-                t = canvas.itemcget(item, "text")
-                if t: bubble_text = t; break
-        except: pass
-
-        canvas.delete("all")
-        # Redraw bubble if it existed
-        if bubble_text:
-            canvas.create_rectangle(15, 8, W-15, 75, fill="white", outline="#ddd", tags="bubble")
-            canvas.create_polygon(W//2-5, 70, W//2+5, 70, W//2, 78, fill="white", tags="bubble")
-            canvas.create_text(W//2, 42, text=bubble_text, fill="#1a1a2e", font=("Segoe UI", 11, "bold"), tags="bubble", width=W-40)
+        # DELETE all EXCEPT bubble (let show_bubble() manage bubble timing)
+        for item in canvas.find_all():
+            if "bubble" not in canvas.gettags(item):
+                canvas.delete(item)
         # Movement update
         if pet.walking:
             pet.pos_x += pet.vel_x
