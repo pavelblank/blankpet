@@ -1841,20 +1841,40 @@ def run_pet():
     def do_action(action):
         last_chat_time[0] = time.time()  # don't interrupt after action
         pet.state = "thinking"
+
+        # INSTANT actions (no API calls needed) - execute immediately
+        instant_actions = {"greet", "feed", "play", "rest", "help", "open_admin"}
+
+        if action in instant_actions:
+            # Fast path - no threading needed
+            try:
+                if action == "feed": result = "Nom nom!"; pet.boost("feed")
+                elif action == "play": result = "Yay! Playing!"; pet.boost("play")
+                elif action == "rest": result = "Nap time..."; pet.state = "sleep"
+                elif action == "help": result = execute_command("help", "")
+                elif action == "greet": result = execute_command("greet", "")
+                elif action == "open_admin":
+                    try: webbrowser.open("http://127.0.0.1:8010/admin")
+                    except: pass
+                    result = "Admin opened!"
+                else: result = "Unknown"
+            except: result = "Error"
+            # Show result IMMEDIATELY (no thread delay)
+            show_bubble(result)
+            root.after(0, lambda: setattr(pet, "state", "happy"))
+            root.after(2000, lambda: setattr(pet, "state", pet.compute_state()))
+            return
+
+        # SLOW actions (API calls) - use threading to avoid blocking UI
         def run():
             try:
                 if action == "water": result = execute_command("water", "")
                 elif action == "exercise": result = execute_command("exercise", "")
-                elif action == "feed": result = "Nom nom!"; pet.boost("feed")
-                elif action == "play": result = "Yay! Playing!"; pet.boost("play")
-                elif action == "rest": result = "Nap time..."; pet.state = "sleep"
                 elif action == "show_tasks": result = execute_command("show_tasks", "")
                 elif action == "show_reminders": result = execute_command("show_reminders", "")
                 elif action == "show_events": result = execute_command("show_events", "")
                 elif action == "briefing": result = execute_command("briefing", "morning")
-                elif action == "greet": result = execute_command("greet", "")
                 elif action == "status": result = execute_command("status", "")
-                elif action == "help": result = execute_command("help", "")
                 elif action.startswith("persona_"):
                     key = action.replace("persona_", "")
                     if key not in CHARACTERS:
@@ -1874,10 +1894,6 @@ def run_pet():
                             r = api_call(f"/admin/personas/{key}/activate", "POST")
                         except: pass
                         result = f"Switched to {CHARACTERS[key].get('shape', key).title()} {key.title()}!"
-                elif action == "open_admin":
-                    try: webbrowser.open("http://127.0.0.1:8010/admin")
-                    except: pass
-                    result = "Admin opened!"
                 elif action == "delete_task":
                     r = api_call("/api/integrations/modules/todo")
                     tasks = [t for t in r.get("tasks", []) if not t.get("completed")]
@@ -1887,8 +1903,9 @@ def run_pet():
             except: result = "Server offline"
             root.after(0, lambda: show_bubble(result))  # Auto-duration based on length
             root.after(0, lambda: setattr(pet, "state", "happy"))
-            root.after(11000, lambda: setattr(pet, "state", pet.compute_state()))
-            threading.Thread(target=run, daemon=True).start()
+            root.after(2000, lambda: setattr(pet, "state", pet.compute_state()))
+
+        threading.Thread(target=run, daemon=True).start()
 
     def make_menu():
         menu = tk.Menu(root, tearoff=0, bg="#1a1a24", fg="white", activebackground="#6366f1", font=("Segoe UI", 10))
