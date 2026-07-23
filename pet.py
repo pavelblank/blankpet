@@ -2039,7 +2039,8 @@ def run_pet():
             return
         try:
             c, n = get_active_character()
-            if n != last_persona[0]:
+            # Only show message if persona actually changed (not on startup with "default")
+            if n != last_persona[0] and last_persona[0] != "blanky":
                 char_cache[0] = c; char_name[0] = n; last_persona[0] = n
                 save_current_pet(n)  # Save switched pet
                 # Reset sprite cache to force reload
@@ -2051,6 +2052,10 @@ def run_pet():
                 root.after(0, lambda: show_bubble(f"Switched to {n.title()}!"))  # Auto-duration
                 root.after(0, lambda: setattr(pet, "state", "happy"))
                 root.after(2000, lambda: setattr(pet, "state", pet.compute_state()))
+            elif n != last_persona[0]:
+                # First time - just update state without showing message
+                char_cache[0] = c; char_name[0] = n; last_persona[0] = n
+                save_current_pet(n)
         except: pass
         last_poll[0] = time.time()
         root.after(1000, poll_admin)  # Poll every 1 second (was 3 seconds)
