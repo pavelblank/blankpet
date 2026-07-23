@@ -1721,6 +1721,8 @@ def run_pet():
         threading.Thread(target=run, daemon=True).start()
 
     # Chat - PERSISTENT WINDOW (stays open)
+    chat_dlg = [None]  # Track chat dialog for movement
+
     def toggle_chat():
         """Simple compact chat - 1-2 line input, response in bubble."""
         # Create compact input dialog (no persistent window)
@@ -1728,6 +1730,14 @@ def run_pet():
         dlg.overrideredirect(True)
         dlg.attributes("-topmost", True)
         dlg.configure(bg="#1a1a24")
+
+        # Make 80% transparent (20% opaque)
+        try:
+            dlg.attributes("-alpha", 0.2)
+        except:
+            pass  # Transparency not supported on this platform
+
+        chat_dlg[0] = dlg  # Store reference so it can follow pet
 
         # Position below pet
         pet_x, pet_y = root.winfo_x(), root.winfo_y()
@@ -1759,6 +1769,7 @@ def run_pet():
         def send(e=None):
             msg = entry.get().strip()
             if not msg: return
+            chat_dlg[0] = None  # Clear reference
             dlg.destroy()
 
             pet.state = "thinking"
@@ -1789,7 +1800,7 @@ def run_pet():
         send_btn.pack(side="right")
 
         entry.bind("<Return>", send)
-        entry.bind("<Escape>", lambda e: dlg.destroy())
+        entry.bind("<Escape>", lambda e: (chat_dlg.__setitem__(0, None), dlg.destroy()))
 
     def do_action(action):
         last_chat_time[0] = time.time()  # don't interrupt after action
@@ -2050,6 +2061,21 @@ def run_pet():
                 if new_y <= 0 or new_y >= sh - H:
                     pet.vel_y = (-pet.vel_y * 0.3) if abs(pet.vel_y) > 1 else 0
                 root.geometry(f"{W}x{H}+{int(new_x)}+{int(new_y)}")
+                # Move chat dialog with pet if it's open
+                if chat_dlg[0] and chat_dlg[0].winfo_exists():
+                    try:
+                        pet_y = new_y
+                        screen_h = root.winfo_screenheight()
+                        dlg_h = 70
+                        dlg_w = 320
+                        # Position below pet or above if not enough space
+                        if pet_y + H + dlg_h + 20 < screen_h:
+                            dlg_y = pet_y + H + 10
+                        else:
+                            dlg_y = max(10, pet_y - dlg_h - 10)
+                        dlg_x = max(10, min(new_x + W//2 - dlg_w//2, root.winfo_screenwidth() - dlg_w - 10))
+                        chat_dlg[0].geometry(f"{dlg_w}x{dlg_h}+{int(dlg_x)}+{int(dlg_y)}")
+                    except: pass
             # Autonomous speech
             now = time.time()
             if now - last_speech[0] > speech_interval[0] and now - last_chat_time[0] > 15:
