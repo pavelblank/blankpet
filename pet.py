@@ -2031,16 +2031,30 @@ def run_pet():
     # Auto-character cycle timer — changes character every 3-6 minutes
     cycle_time = [time.time()]
     cycle_interval = [random.randint(180, 360)]  # 3-6 minutes between character changes
+    poll_startup_time = [time.time()]  # Track startup for first 10 seconds
+
     def poll_admin():
-        # Skip if user just switched persona locally (2s cooldown - reduced from 5s)
+        # Skip first 10 seconds (startup phase - no messages)
+        if time.time() - poll_startup_time[0] < 10:
+            try:
+                c, n = get_active_character()
+                if n != last_persona[0]:
+                    char_cache[0] = c; char_name[0] = n; last_persona[0] = n
+                    save_current_pet(n)
+            except: pass
+            last_poll[0] = time.time()
+            root.after(1000, poll_admin)
+            return
+
+        # Skip if user just switched persona locally (2s cooldown)
         if time.time() - last_persona_switch[0] < 2:
             last_poll[0] = time.time()
             root.after(1000, poll_admin)  # Check again soon
             return
         try:
             c, n = get_active_character()
-            # Only show message if persona actually changed (not on startup with "default")
-            if n != last_persona[0] and last_persona[0] != "blanky":
+            # ONLY show message if persona actually changed AFTER startup
+            if n != last_persona[0]:
                 char_cache[0] = c; char_name[0] = n; last_persona[0] = n
                 save_current_pet(n)  # Save switched pet
                 # Reset sprite cache to force reload
@@ -2052,13 +2066,9 @@ def run_pet():
                 root.after(0, lambda: show_bubble(f"Switched to {n.title()}!"))  # Auto-duration
                 root.after(0, lambda: setattr(pet, "state", "happy"))
                 root.after(2000, lambda: setattr(pet, "state", pet.compute_state()))
-            elif n != last_persona[0]:
-                # First time - just update state without showing message
-                char_cache[0] = c; char_name[0] = n; last_persona[0] = n
-                save_current_pet(n)
         except: pass
         last_poll[0] = time.time()
-        root.after(1000, poll_admin)  # Poll every 1 second (was 3 seconds)
+        root.after(1000, poll_admin)  # Poll every 1 second
 
     def animate():
         try:
