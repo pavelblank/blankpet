@@ -2077,7 +2077,18 @@ def run_pet():
 
     refresh_char()
     pet.state = pet.compute_state()
-    show_bubble("Hi! Click me for options! Right-click for full menu!")  # Auto-duration
+    # Show proper greeting on startup (not "system default")
+    startup_greetings = [
+        "Hey there! Ready to go?",
+        "Good to see you! Let's get stuff done!",
+        "Welcome! I'm here for you!",
+        "Hi! What can I help with today?",
+        "Hello! Excited to see you!",
+        "I'm ready when you are!",
+        "Let's make today awesome!",
+        "Here to help with anything you need!",
+    ]
+    show_bubble(random.choice(startup_greetings))  # Auto-duration
     root.after(1000, poll_admin)  # Start polling admin for persona changes
     root.after(500, animate)
     root.mainloop()
