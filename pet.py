@@ -1727,11 +1727,24 @@ def run_pet():
         if chat_win[0] and chat_win[0].winfo_exists():
             chat_win[0].destroy(); chat_win[0] = None; chat_text[0] = None
             return
-        # Create persistent chat window
+        # Create persistent chat window (positioned to the right of pet or center if not enough space)
         cw = tk.Toplevel(root)
         cw.overrideredirect(True)
         cw.attributes("-topmost", True)
-        cw.geometry(f"400x300+{root.winfo_x()-420}+{root.winfo_y()}")
+        # Position: try right side first, fallback to left or center
+        pet_x = root.winfo_x()
+        pet_y = root.winfo_y()
+        screen_w = root.winfo_screenwidth()
+        chat_w, chat_h = 400, 300
+        # If pet is on right half of screen, position chat to the left
+        if pet_x > screen_w // 2:
+            chat_x = max(10, pet_x - chat_w - 20)
+        else:
+            # Position to the right
+            chat_x = min(pet_x + 220 + 20, screen_w - chat_w - 10)
+        # Clamp Y to screen bounds
+        chat_y = max(10, min(pet_y, root.winfo_screenheight() - chat_h - 10))
+        cw.geometry(f"{chat_w}x{chat_h}+{int(chat_x)}+{int(chat_y)}")
         cw.configure(bg="#1a1a24")
 
         # Title
@@ -1953,16 +1966,39 @@ def run_pet():
         if abs(e.x - drag["x"]) > 5 or abs(e.y - drag["y"]) > 5:
             drag["moved"] = True
             root.geometry(f"+{root.winfo_x() + e.x - drag['x']}+{root.winfo_y() + e.y - drag['y']}")
+    menu_open = [None]  # Track open menu
+
+    def close_menu():
+        if menu_open[0]:
+            try: menu_open[0].unpost()
+            except: pass
+            menu_open[0] = None
+
     def on_release(e):
         if not drag["moved"]:
             pet.boost("click")
             play_sound("click")
             last_chat_time[0] = time.time()  # don't interrupt after click
-            try: make_menu().tk_popup(e.x_root, e.y_root)
+            try:
+                close_menu()  # Close any existing menu first
+                menu = make_menu()
+                menu_open[0] = menu
+                menu.tk_popup(e.x_root, e.y_root)
+                # Auto-close menu after a delay or on any key press
+                root.after(5000, close_menu)
             except: pass
+
     def on_right(e):
-        try: make_menu().tk_popup(e.x_root, e.y_root)
+        try:
+            close_menu()  # Close any existing menu first
+            menu = make_menu()
+            menu_open[0] = menu
+            menu.tk_popup(e.x_root, e.y_root)
+            root.after(5000, close_menu)
         except: pass
+
+    # Close menu on Escape key
+    root.bind("<Escape>", lambda e: close_menu())
 
     # Hover info (show in title bar)
     def show_tooltip(e):
