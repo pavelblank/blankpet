@@ -1740,8 +1740,8 @@ def run_pet():
         if pet_x > screen_w // 2:
             chat_x = max(10, pet_x - chat_w - 20)
         else:
-            # Position to the right
-            chat_x = min(pet_x + 220 + 20, screen_w - chat_w - 10)
+            # Position to the right (280 is current pet window width)
+            chat_x = min(pet_x + 280 + 20, screen_w - chat_w - 10)
         # Clamp Y to screen bounds
         chat_y = max(10, min(pet_y, root.winfo_screenheight() - chat_h - 10))
         cw.geometry(f"{chat_w}x{chat_h}+{int(chat_x)}+{int(chat_y)}")
