@@ -32,7 +32,18 @@ class ResponseSelector:
         return {}
 
     def _get_random_from_category(self, category: str) -> Optional[str]:
-        """Get random response from a category."""
+        """Next response from a category.
+
+        Goes through response_pool so the category includes anything added by a
+        content pack and so lines rotate instead of repeating at random. The
+        direct read stays as a fallback."""
+        try:
+            import response_pool
+            line = response_pool.pick(category)
+            if line:
+                return line
+        except Exception:
+            pass
         if category in self.responses and isinstance(self.responses[category], list):
             return random.choice(self.responses[category])
         return None

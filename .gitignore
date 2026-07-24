@@ -1,4 +1,17 @@
+# ─── Never publish ───
+# Local deployment helpers: these contain the SSH password for the second
+# laptop in plaintext. They are development scratch files, not part of the app.
+_*.py
+deploy_to_remote.py
+.env
+*.pem
+*.key
+credentials.json
+token.json
+client_secret*.json
+
 venv/
+sources/
 __pycache__/
 .tmp.driveupload/
 *.pyc
@@ -9,3 +22,8 @@ memory/
 *.log
 nul
 pet.py.bak
+backups/
+admin/*.broken
+admin/*.dup
+admin/clean.html
+*.bloated-*

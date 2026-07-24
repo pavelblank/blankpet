@@ -11,7 +11,12 @@
       "enabled": true,
       "max_retries": 2,
       "timeout": 30,
-      "capabilities": ["chat", "function_calling", "vision", "json_mode"]
+      "capabilities": [
+        "chat",
+        "function_calling",
+        "vision",
+        "json_mode"
+      ]
     },
     {
       "id": "openai-gpt4o",
@@ -24,7 +29,12 @@
       "enabled": false,
       "max_retries": 2,
       "timeout": 45,
-      "capabilities": ["chat", "function_calling", "vision", "json_mode"]
+      "capabilities": [
+        "chat",
+        "function_calling",
+        "vision",
+        "json_mode"
+      ]
     },
     {
       "id": "anthropic-claude3",
@@ -37,7 +47,11 @@
       "enabled": false,
       "max_retries": 2,
       "timeout": 45,
-      "capabilities": ["chat", "function_calling", "vision"]
+      "capabilities": [
+        "chat",
+        "function_calling",
+        "vision"
+      ]
     },
     {
       "id": "google-gemini",
@@ -50,7 +64,11 @@
       "enabled": false,
       "max_retries": 1,
       "timeout": 30,
-      "capabilities": ["chat", "function_calling", "vision"]
+      "capabilities": [
+        "chat",
+        "function_calling",
+        "vision"
+      ]
     },
     {
       "id": "openrouter",
@@ -63,22 +81,33 @@
       "enabled": false,
       "max_retries": 1,
       "timeout": 60,
-      "capabilities": ["chat", "function_calling"]
+      "capabilities": [
+        "chat",
+        "function_calling"
+      ]
     },
     {
       "id": "ollama-local",
       "name": "Ollama (Local)",
       "type": "ollama",
       "api_key": "",
-      "model": "qwen2.5:7b",
+      "model": "llama3.2-3b-q8:latest",
       "base_url": "http://127.0.0.1:11434",
       "priority": 99,
       "enabled": true,
       "is_fallback": true,
       "max_retries": 1,
       "timeout": 120,
-      "capabilities": ["chat"],
-      "fallback_models": ["qwen2.5:7b", "qwen2.5:3b", "llama3.2:3b", "gemma3:4b", "hermes3:latest"]
+      "capabilities": [
+        "chat"
+      ],
+      "_comment": "Model names must match what ollama actually has installed. This pointed at qwen2.5:7b, which was never pulled, so every AI reply failed silently. llama3.2-3b-q8 leads because it is small and chatty; qwen3/deepseek-r1 emit <think> reasoning blocks that read badly in a speech bubble.",
+      "fallback_models": [
+        "llama3.2-3b-q8:latest",
+        "qwen3-4b:latest",
+        "nemotron-nano-4b:latest",
+        "qwen3-8b:latest"
+      ]
     }
   ],
   "settings": {

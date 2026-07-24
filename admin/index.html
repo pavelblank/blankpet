@@ -4,529 +4,315 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BLANKPET — Admin Panel</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #0f0f13;
-  color: #e2e2e8;
-  line-height: 1.6;
-}
-/* ─── LAYOUT ─── */
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f0f13; color: #e2e2e8; line-height: 1.6; }
 .app { display: flex; min-height: 100vh; }
-.sidebar {
-  width: 240px;
-  background: #1a1a24;
-  padding: 24px 0;
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 0; left: 0;
-  height: 100vh;
-  z-index: 100;
-  border-right: 1px solid #2a2a3a;
-}
-.logo { padding: 0 20px 28px; border-bottom: 1px solid #2a2a3a; margin-bottom: 12px; }
-.logo strong { font-size: 20px; font-weight: 800; letter-spacing: 2px; display: block; color: #fff; }
-.logo span { font-size: 10px; color: #7878a0; letter-spacing: 2px; text-transform: uppercase; }
-.nav { flex: 1; padding: 0 8px; display: flex; flex-direction: column; gap: 2px; }
-.nav button {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 14px;
-  background: none; border: none;
-  color: #7878a0; font-size: 13px; font-weight: 500;
-  cursor: pointer; border-radius: 6px;
-  transition: all 0.2s; text-align: left;
-  font-family: inherit; width: 100%;
-}
-.nav button i { width: 18px; text-align: center; font-size: 13px; }
-.nav button:hover { background: rgba(255,255,255,0.04); color: #c0c0d0; }
-.nav button.active { background: #6366f1; color: #fff; font-weight: 600; }
-.main { margin-left: 240px; flex: 1; padding: 32px; max-width: 1200px; }
-.header { margin-bottom: 28px; }
-.header h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: #fff; }
-.header p { font-size: 13px; color: #7878a0; margin-top: 4px; }
+.sidebar { width: 220px; background: #1a1a24; padding: 20px 0; position: fixed; top: 0; left: 0; height: 100vh; border-right: 1px solid #2a2a3a; }
+.logo { padding: 0 20px 20px; border-bottom: 1px solid #2a2a3a; margin-bottom: 12px; }
+.logo strong { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #fff; }
+.logo span { font-size: 10px; color: #7878a0; letter-spacing: 1px; text-transform: uppercase; }
+.nav { display: flex; flex-direction: column; gap: 2px; padding: 0 8px; }
+.nav button { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: none; border: none; color: #7878a0; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 6px; text-align: left; font-family: inherit; width: 100%; }
+.nav button i { width: 16px; text-align: center; }
+.nav button:hover { background: rgba(255,255,255,0.05); color: #c0c0d0; }
+.nav button.active { background: #6366f1; color: #fff; }
+main { margin-left: 220px; flex: 1; padding: 30px 36px; max-width: 1100px; }
 .tab { display: none; }
-.tab.active { display: block; animation: fadeIn 0.25s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-/* ─── CARDS ─── */
-.card {
-  background: #1a1a24;
-  border: 1px solid #2a2a3a;
-  border-radius: 10px;
-  padding: 24px;
-  margin-bottom: 20px;
-}
-.card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #fff; }
-.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.card-header h3 { margin: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.stat-card {
-  background: #22222e;
-  border: 1px solid #2a2a3a;
-  border-radius: 8px;
-  padding: 18px;
-}
-.stat-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #7878a0; }
-.stat-card .value { font-size: 28px; font-weight: 700; color: #fff; margin: 4px 0; }
-.stat-card .sub { font-size: 12px; color: #6366f1; }
-/* ─── PROVIDER LIST ─── */
-.provider-item {
-  display: flex; align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background: #22222e;
-  border: 1px solid #2a2a3a;
-  border-radius: 8px;
-  margin-bottom: 8px;
-}
-.provider-info { flex: 1; }
-.provider-info strong { font-size: 14px; color: #fff; }
-.provider-info .model { font-size: 12px; color: #7878a0; display: block; margin-top: 2px; }
-.provider-info .badge {
-  display: inline-block; font-size: 10px; padding: 2px 8px;
-  border-radius: 10px; margin-left: 8px; font-weight: 500;
-}
-.badge-ok { background: rgba(34,197,94,0.15); color: #22c55e; }
-.badge-fail { background: rgba(239,68,68,0.15); color: #ef4444; }
-.badge-fallback { background: rgba(234,179,8,0.15); color: #eab308; }
-.provider-actions { display: flex; gap: 6px; }
-.toggle-switch {
-  width: 36px; height: 20px; background: #3a3a4a;
-  border-radius: 10px; cursor: pointer; position: relative; transition: 0.2s; border: none;
-}
-.toggle-switch.on { background: #6366f1; }
-.toggle-switch::after {
-  content: ''; position: absolute; top: 2px; left: 2px;
-  width: 16px; height: 16px; background: #fff; border-radius: 50%;
-  transition: 0.2s;
-}
-.toggle-switch.on::after { left: 18px; }
-/* ─── PERSONA LIST ─── */
-.persona-card {
-  background: #22222e;
-  border: 1px solid #2a2a3a;
-  border-radius: 8px;
-  padding: 16px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.persona-card:hover { border-color: #6366f1; }
-.persona-card.active { border-color: #6366f1; background: rgba(99,102,241,0.08); }
-.persona-card h4 { font-size: 14px; color: #fff; }
-.persona-card p { font-size: 12px; color: #7878a0; margin-top: 4px; }
-.persona-card .traits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.persona-card .trait {
-  font-size: 10px; padding: 2px 8px;
-  background: rgba(99,102,241,0.12); color: #a5b4fc; border-radius: 10px;
-}
-/* ─── MEMORY ─── */
-.memory-entry {
-  padding: 12px 14px;
-  background: #22222e;
-  border: 1px solid #2a2a3a;
-  border-radius: 6px;
-  margin-bottom: 6px;
-  font-size: 13px;
-}
-.memory-entry .meta { font-size: 11px; color: #7878a0; margin-bottom: 4px; }
-.memory-entry .text { color: #d0d0e0; }
-/* ─── BUTTONS ─── */
-.btn {
-  padding: 8px 18px; border: none; border-radius: 6px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
-  font-family: inherit; transition: all 0.2s;
-  display: inline-flex; align-items: center; gap: 6px;
-}
+.tab.active { display: block; }
+.header { margin-bottom: 24px; }
+.header h2 { font-size: 22px; font-weight: 700; color: #fff; }
+.header p { font-size: 13px; color: #7878a0; margin-top: 4px; }
+.card { background: #1a1a24; border: 1px solid #2a2a3a; border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+.card h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-card { background: #22222e; border: 1px solid #2a2a3a; border-radius: 8px; padding: 16px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 700; color: #6366f1; }
+.stat-label { font-size: 11px; text-transform: uppercase; color: #7878a0; margin-top: 4px; }
+.insight { background: #22222e; border-left: 3px solid #6366f1; padding: 10px 14px; margin-bottom: 8px; border-radius: 4px; font-size: 13px; }
+.char-card { background: #22222e; border: 1px solid #2a2a3a; border-radius: 8px; padding: 14px; text-align: center; }
+.char-card.active-char { border-color: #6366f1; box-shadow: 0 0 0 1px #6366f1 inset; }
+.char-emoji { font-size: 34px; }
+.char-name { font-weight: 600; color: #fff; font-size: 13px; margin: 6px 0; }
+.char-badge { display: inline-block; font-size: 9px; padding: 2px 7px; border-radius: 3px; font-weight: 600; margin-bottom: 8px; }
+.badge-on { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+.badge-off { background: rgba(255,255,255,0.06); color: #7878a0; }
+.badge-nosprite { background: rgba(234,179,8,0.15); color: #eab308; }
+.char-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px; }
+.btn { padding: 6px 10px; border: none; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; }
 .btn-primary { background: #6366f1; color: #fff; }
-.btn-primary:hover { background: #5558e6; }
-.btn-secondary { background: #2a2a3a; color: #c0c0d0; }
-.btn-secondary:hover { background: #3a3a4a; }
-.btn-danger { background: rgba(239,68,68,0.15); color: #ef4444; }
-.btn-danger:hover { background: rgba(239,68,68,0.25); }
-.btn-sm { padding: 5px 12px; font-size: 11px; }
-.btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 6px; }
-/* ─── FORM ─── */
-.form-group { margin-bottom: 16px; }
-.form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #a0a0b8; }
-.form-group input, .form-group textarea, .form-group select {
-  width: 100%;
-  padding: 10px 14px;
-  background: #22222e;
-  border: 1px solid #2a2a3a;
-  border-radius: 6px;
-  color: #fff;
-  font-size: 13px;
-  font-family: inherit;
-  transition: border-color 0.2s;
-}
-.form-group input:focus, .form-group textarea:focus { outline: none; border-color: #6366f1; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-/* ─── STATUS BADGE ─── */
-.status-dot {
-  display: inline-block; width: 8px; height: 8px;
-  border-radius: 50%; margin-right: 6px;
-}
-.status-dot.online { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+.btn-primary:disabled { background: #3a3a4a; color: #7878a0; cursor: not-allowed; }
+.btn-warn { background: #f59e0b; color: #fff; }
+.btn-danger { background: #7f1d1d; color: #fff; }
+.btn-ok { background: #14532d; color: #fff; }
+.task-item { background: #22222e; border-left: 3px solid #6366f1; padding: 10px 12px; margin-bottom: 8px; border-radius: 4px; }
+.task-item strong { color: #fff; font-size: 13px; }
+.task-meta { font-size: 11px; color: #7878a0; margin-top: 3px; }
+.provider-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2a2a3a; font-size: 13px; }
+.provider-row:last-child { border-bottom: none; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.status-dot.online { background: #22c55e; }
 .status-dot.offline { background: #ef4444; }
-.status-dot.warning { background: #eab308; }
-/* ─── RESPONSIVE ─── */
-@media (max-width: 768px) {
-  .sidebar { width: 56px; }
-  .sidebar .logo strong { font-size: 14px; text-align: center; }
-  .sidebar .logo span, .nav button span { display: none; }
-  .nav button { justify-content: center; padding: 10px; }
-  .main { margin-left: 56px; padding: 16px; }
-  .grid { grid-template-columns: 1fr; }
-  .form-row, .form-row-3 { grid-template-columns: 1fr; }
-}
+.empty-msg { color: #7878a0; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="logo">
-      <strong>✦ BP</strong>
-      <span>BLANKPET Admin</span>
-    </div>
+  <aside class="sidebar">
+    <div class="logo"><strong>BLANKPET</strong><span>Admin Panel</span></div>
     <nav class="nav">
-      <button class="active" data-tab="dashboard"><i class="fas fa-chart-simple"></i><span>Dashboard</span></button>
-      <button data-tab="providers"><i class="fas fa-cloud"></i><span>AI Providers</span></button>
-      <button data-tab="personas"><i class="fas fa-users"></i><span>Personas</span></button>
-      <button data-tab="customize"><i class="fas fa-palette"></i><span>Customize Pet</span></button>
-      <button data-tab="memory"><i class="fas fa-brain"></i><span>Memory</span></button>
-      <button data-tab="settings"><i class="fas fa-cog"></i><span>Settings</span></button>
-      <button data-tab="characters"><i class="fas fa-paw"></i><span>Characters</span></button>
-      <button data-tab="integrations"><i class="fas fa-plug"></i><span>Integrations</span></button>
-      <button data-tab="logs"><i class="fas fa-terminal"></i><span>Logs</span></button>
+      <button class="nav-btn active" data-tab="dashboard"><i class="fas fa-chart-simple"></i><span>Dashboard</span></button>
+      <button class="nav-btn" data-tab="providers"><i class="fas fa-cloud"></i><span>AI Providers</span></button>
+      <button class="nav-btn" data-tab="tasks"><i class="fas fa-tasks"></i><span>Tasks &amp; Reminders</span></button>
+      <button class="nav-btn" data-tab="characters"><i class="fas fa-paw"></i><span>Characters</span></button>
+      <button class="nav-btn" data-tab="memory"><i class="fas fa-brain"></i><span>Memory</span></button>
+      <button class="nav-btn" data-tab="integrations"><i class="fas fa-plug"></i><span>Integrations</span></button>
     </nav>
   </aside>
 
-  <main class="main" id="mainContent">
-    <!-- ─── DASHBOARD ─── -->
+  <main>
+    <!-- DASHBOARD -->
     <div class="tab active" id="tab-dashboard">
       <div class="header"><h2>Dashboard</h2><p>Your AI pet's live status</p></div>
       <div class="grid" id="dashboard-stats"></div>
       <div class="card"><h3>AI Providers</h3><div id="dash-providers"></div></div>
-      <div class="card"><h3>Active Persona</h3><div id="dash-persona"></div></div>
     </div>
 
-    <!-- ─── PROVIDERS ─── -->
+    <!-- AI PROVIDERS -->
     <div class="tab" id="tab-providers">
-      <div class="header"><h2>AI Providers</h2><p>Manage LLM providers with auto-failover</p></div>
+      <div class="header"><h2>AI Providers</h2><p>LLM providers with automatic failover</p></div>
       <div class="card">
-        <div class="card-header"><h3>Configured Providers</h3><button class="btn btn-secondary btn-sm" onclick="refreshProviders()"><i class="fas fa-rotate"></i> Refresh</button></div>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">
+          Tried in priority order (1 = first). If one fails 3 times it's marked unhealthy and the next takes over.
+          The pet only reaches these when its instant keyword answers don't cover your message.
+        </p>
         <div id="provider-list"></div>
       </div>
-      <div class="card"><h3>Add Provider</h3>
-        <div class="form-row">
-          <div class="form-group"><label>Name</label><input id="new-prov-name" placeholder="My Provider"></div>
-          <div class="form-group"><label>Type</label>
-            <select id="new-prov-type"><option value="openai">OpenAI Compatible</option><option value="anthropic">Anthropic</option><option value="google">Google Gemini</option><option value="ollama">Ollama (Local)</option></select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>API Key</label><input id="new-prov-key" placeholder="sk-..."></div>
-          <div class="form-group"><label>Model</label><input id="new-prov-model" placeholder="gpt-4o-mini"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Base URL</label><input id="new-prov-url" placeholder="https://api.openai.com/v1"></div>
-          <div class="form-group"><label>Priority</label><input id="new-prov-priority" type="number" value="10"></div>
-        </div>
-        <button class="btn btn-primary" onclick="addProvider()"><i class="fas fa-plus"></i> Add Provider</button>
-      </div>
-    </div>
-
-    <!-- ─── PERSONAS ─── -->
-    <div class="tab" id="tab-personas">
-      <div class="header" style="display:flex;justify-content:space-between;align-items:center"><div><h2>Personas</h2><p>Multi-character personalities for your AI pet</p></div><button class="btn btn-primary" onclick="showCreatePersona()"><i class="fas fa-plus"></i> Create New Persona</button></div>
-      <div class="grid" id="persona-grid"></div>
-      <!-- Persona Editor Modal -->
-      <div id="persona-editor" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center">
-        <div style="background:#1a1a24;border:1px solid #2a2a3a;border-radius:12px;padding:32px;max-width:600px;width:90%;max-height:85vh;overflow-y:auto">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
-            <h3 id="editor-title">Create Persona</h3>
-            <button class="btn btn-secondary btn-sm" onclick="closePersonaEditor()"><i class="fas fa-times"></i></button>
-          </div>
-          <input type="hidden" id="pe-editing-name">
-          <div class="form-group"><label>Name *</label><input id="pe-name" placeholder="e.g. Luna"></div>
-          <div class="form-group"><label>Title</label><input id="pe-title" placeholder="e.g. Tuxedo Cat"></div>
-          <div class="form-group"><label>Description</label><textarea id="pe-description" rows="2" placeholder="A mysterious, elegant companion..."></textarea></div>
-          <div class="form-group"><label>Character Type</label><select id="pe-character-type"><option value="default">Default</option><option value="cat">Cat 🐱</option><option value="dog">Dog 🐶</option><option value="bird">Bird 🐦</option></select></div>
-          <div class="form-group"><label>Traits (comma-separated)</label><input id="pe-traits" placeholder="e.g. curious, playful, wise"></div>
-          <div class="form-group"><label>Voice Style</label><input id="pe-voice-style" placeholder="e.g. warm and conversational"></div>
-          <div class="form-row">
-            <div class="form-group"><label>Formality (0-1)</label><input id="pe-formality" type="number" min="0" max="1" step="0.1" value="0.3"></div>
-            <div class="form-group"><label>Humor (0-1)</label><input id="pe-humor" type="number" min="0" max="1" step="0.1" value="0.6"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Empathy (0-1)</label><input id="pe-empathy" type="number" min="0" max="1" step="0.1" value="0.8"></div>
-            <div class="form-group"><label>Enthusiasm (0-1)</label><input id="pe-enthusiasm" type="number" min="0" max="1" step="0.1" value="0.7"></div>
-          </div>
-          <div class="form-group"><label>Catchphrases (one per line)</label><textarea id="pe-catchphrases" rows="3" placeholder="That's interesting...&#10;Tell me more!&#10;Let me think..."></textarea></div>
-          <div class="form-group"><label>Reactions (JSON)</label><textarea id="pe-reactions" rows="3" placeholder='{"typing": "watches keyboard", "success": "celebrates"}'></textarea></div>
-          <div style="display:flex;gap:10px;margin-top:20px">
-            <button class="btn btn-primary" onclick="savePersona()"><i class="fas fa-save"></i> Save Persona</button>
-            <button class="btn btn-secondary" onclick="closePersonaEditor()">Cancel</button>
-            <button class="btn btn-danger" id="pe-delete-btn" style="display:none;margin-left:auto" onclick="deletePersona()"><i class="fas fa-trash"></i> Delete</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ─── CHARACTERS ─── -->
-    <div class="tab" id="tab-characters">
-      <div class="header" style="display:flex;justify-content:space-between;align-items:center">
-        <div><h2>Characters</h2><p>Create custom characters with sprite uploads — PNG, WebP, or GIF sprite sheets</p></div>
-        <button class="btn btn-primary" onclick="showCreateCharacter()"><i class="fas fa-plus"></i> New Character</button>
-      </div>
-      <div style="background:#1a1a24;border:1px solid #2a2a3a;border-radius:10px;padding:20px;margin-bottom:20px">
-        <h3 style="margin-bottom:12px">📋 Sprite Sheet Format</h3>
-        <p style="font-size:13px;color:#7878a0;line-height:1.7">
-          Upload a <strong>sprite sheet PNG/WebP</strong> (8 columns x 9 rows grid, 128x128 per frame) or <strong>individual state images</strong> (idle.png, walk.png, happy.png, sleep.png).<br>
-          Use AI image generators (Gemini, Midjourney) to create your character sprite sheet using the prompt in <code style="background:#22222e;padding:2px 6px;border-radius:4px">SPRITE-SPEC.md</code>.<br>
-          Supported formats: <strong>PNG</strong> (with transparency), <strong>WebP</strong>, <strong>GIF</strong> (animated).<br>
-          Row order: idle, walk, looking_around, sleep, work, playful, happy, sad, drag
+      <div class="card">
+        <h3 id="provider-form-title">➕ Add provider</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">
+          Anything OpenAI-compatible (OpenRouter, Groq, LM Studio, vLLM, llama.cpp) uses type <strong>openai</strong> with its own base URL.
+          Type <strong>ollama</strong> runs locally and needs no key.
         </p>
-      </div>
-      <div class="grid" id="character-grid"></div>
-      <!-- Character Editor Modal -->
-      <div id="char-editor" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center">
-        <div style="background:#1a1a24;border:1px solid #2a2a3a;border-radius:12px;padding:32px;max-width:650px;width:90%;max-height:85vh;overflow-y:auto">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
-            <h3 id="char-editor-title">New Character</h3>
-            <button class="btn btn-secondary btn-sm" onclick="closeCharEditor()"><i class="fas fa-times"></i></button>
-          </div>
-          <input type="hidden" id="ce-editing-id">
-          <div class="form-row">
-            <div class="form-group"><label>Character ID *</label><input id="ce-id" placeholder="e.g. panda"></div>
-            <div class="form-group"><label>Display Name</label><input id="ce-display" placeholder="e.g. Panda"></div>
-          </div>
-          <div class="form-group"><label>Description</label><textarea id="ce-desc" rows="2" placeholder="A cute panda with black-and-white markings..."></textarea></div>
-          <div class="form-row">
-            <div class="form-group"><label>Frame Width (px)</label><input id="ce-fw" type="number" value="128"></div>
-            <div class="form-group"><label>Frame Height (px)</label><input id="ce-fh" type="number" value="128"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Grid Columns</label><input id="ce-cols" type="number" value="8"></div>
-            <div class="form-group"><label>Grid Rows</label><input id="ce-rows" type="number" value="9"></div>
-          </div>
-          <div class="form-group"><label>States (comma-separated)</label><input id="ce-states" value="idle,walk,looking_around,sleep,work,playful,happy,sad,drag"></div>
-          <div style="display:flex;gap:10px;margin-top:20px">
-            <button class="btn btn-primary" onclick="saveCharacter()"><i class="fas fa-save"></i> Save Character</button>
-            <button class="btn btn-secondary" onclick="closeCharEditor()">Cancel</button>
-            <button class="btn btn-danger" id="ce-delete-btn" style="display:none;margin-left:auto" onclick="deleteCharacterConfirm()"><i class="fas fa-trash"></i> Delete</button>
-          </div>
+        <input type="hidden" id="provider-edit-id" value="">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="provider-name" placeholder="Display name" style="flex:1;min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <select id="provider-type" onchange="providerTypeChanged()" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+            <option value="openai">openai (or compatible)</option>
+            <option value="anthropic">anthropic</option>
+            <option value="google">google</option>
+            <option value="ollama">ollama (local)</option>
+          </select>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="provider-model" placeholder="Model id (e.g. gpt-4o-mini)" style="flex:1;min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="provider-url" placeholder="Base URL" style="flex:1;min-width:200px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="provider-key" type="password" placeholder="API key (blank keeps existing)" style="flex:1;min-width:200px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="provider-priority" type="number" min="1" max="99" placeholder="Priority" title="1 = tried first" style="width:100px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="provider-timeout" type="number" min="5" max="300" placeholder="Timeout s" style="width:110px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+        </div>
+        <button class="btn btn-primary" style="padding:8px 16px" onclick="saveProvider()">Save provider</button>
+        <button class="btn" style="padding:8px 16px;display:none" id="provider-cancel-edit" onclick="resetProviderForm()">Cancel edit</button>
+        <div id="provider-form-status" style="font-size:12px;color:#7878a0;margin-top:12px;min-height:16px"></div>
       </div>
     </div>
 
-    <!-- ─── MEMORY ─── -->
+    <!-- TASKS & REMINDERS -->
+    <div class="tab" id="tab-tasks">
+      <div class="header"><h2>Tasks &amp; Reminders</h2><p>Synced live from the desktop pet</p></div>
+      <div class="grid">
+        <div class="stat-card"><div class="stat-num" id="task-count">0</div><div class="stat-label">Tasks</div></div>
+        <div class="stat-card"><div class="stat-num" id="reminder-count">0</div><div class="stat-label">Reminders</div></div>
+        <div class="stat-card"><div class="stat-num" id="event-count">0</div><div class="stat-label">Events</div></div>
+      </div>
+      <div class="card">
+        <h3>📝 Tasks</h3>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <input id="new-task-date" type="date" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-task-time" type="time" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-task-title" placeholder="New task..." style="flex:1;min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <button class="btn btn-primary" style="padding:8px 14px" onclick="addTask()">Add</button>
+        </div>
+        <p class="empty-msg" style="margin:-8px 0 12px">Leave date blank for end of today. The pet nudges 15 min early, then asks Done / Not yet.</p>
+        <div id="tasks-list"></div>
+      </div>
+      <div class="card">
+        <h3>⏰ Reminders</h3>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <input id="new-reminder-date" type="date" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-reminder-time" type="time" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-reminder-title" placeholder="Short details..." style="flex:1;min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <button class="btn btn-primary" style="padding:8px 14px" onclick="addReminder()">Add</button>
+        </div>
+        <div id="reminders-list"></div>
+      </div>
+      <div class="card">
+        <h3>⏱ Alarm <span style="font-weight:400;font-size:12px;color:#7878a0">— countdown timer; the pet shouts when it runs out</span></h3>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+          <input id="new-alarm-hours" type="number" min="0" max="23" placeholder="hrs" style="width:70px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-alarm-minutes" type="number" min="0" max="59" placeholder="min" style="width:70px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-alarm-title" placeholder="What for? (optional)" style="flex:1;min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <button class="btn btn-primary" style="padding:8px 14px" onclick="addAlarm()">Start</button>
+        </div>
+        <div id="alarms-list"></div>
+      </div>
+      <div class="card">
+        <h3>📅 Events</h3>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <input id="new-event-date" type="date" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-event-time" type="time" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="new-event-title" placeholder="Short details..." style="flex:1;min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <button class="btn btn-primary" style="padding:8px 14px" onclick="addEvent()">Add</button>
+        </div>
+        <div id="events-list"></div>
+      </div>
+      <div class="card">
+        <h3>🗂 History <span style="font-weight:400;font-size:12px;color:#7878a0">— finished &amp; past, kept forever. Read-only; Delete purges permanently.</span></h3>
+        <h4 style="margin:12px 0 6px;font-size:13px;color:#9a9ac0">Tasks <span id="hist-task-count">0</span></h4>
+        <div id="hist-tasks-list"></div>
+        <h4 style="margin:16px 0 6px;font-size:13px;color:#9a9ac0">Reminders <span id="hist-reminder-count">0</span></h4>
+        <div id="hist-reminders-list"></div>
+        <h4 style="margin:16px 0 6px;font-size:13px;color:#9a9ac0">Events <span id="hist-event-count">0</span></h4>
+        <div id="hist-events-list"></div>
+      </div>
+    </div>
+
+    <!-- CHARACTERS -->
+    <div class="tab" id="tab-characters">
+      <div class="header"><h2>Characters</h2><p>Switch, enable/disable, rename, or remove pet characters</p></div>
+      <div class="card">
+        <h3>🔀 Character mode</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">
+          Disabled characters never appear on screen either way — this only controls whether the pet rotates between the enabled ones.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:#c0c0d0">
+            <input type="radio" name="char-mode" id="char-mode-auto" value="auto" onchange="saveCharacterMode()" style="width:18px;height:18px;margin-top:2px">
+            <span><strong>Change automatically</strong> <span style="color:#7878a0">(default)</span><br>
+            <span style="font-size:12px;color:#7878a0">Picks a different enabled character every 3–6 minutes.</span></span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:#c0c0d0">
+            <input type="radio" name="char-mode" id="char-mode-fixed" value="fixed" onchange="saveCharacterMode()" style="width:18px;height:18px;margin-top:2px">
+            <span><strong>Keep one character</strong><br>
+            <span style="font-size:12px;color:#7878a0">Stays on the active character below (highlighted). Change it any time with a card's <strong>Switch</strong> button, or from the pet's own Persona menu — whichever you pick becomes the pinned one.</span></span>
+          </label>
+        </div>
+        <div id="char-mode-status" style="font-size:12px;color:#7878a0;margin-top:12px;min-height:16px"></div>
+      </div>
+      <div class="grid" id="characters-grid"></div>
+    </div>
+
+    <!-- MEMORY -->
     <div class="tab" id="tab-memory">
-      <div class="header"><h2>Memory</h2><p>What BLANKPET remembers about you</p></div>
+      <div class="header"><h2>Memory</h2><p>What BLANKPET has learned about you</p></div>
       <div class="grid" id="memory-stats"></div>
-      <div class="card">
-        <div class="card-header"><h3>Recent Facts</h3>
-          <div>
-            <button class="btn btn-danger btn-sm" onclick="clearMemory('short_term')"><i class="fas fa-trash"></i> Clear Short Term</button>
-          </div>
-        </div>
-        <div id="memory-facts"></div>
-      </div>
+      <div class="card"><h3>Insights</h3><div id="memory-facts"></div></div>
     </div>
 
-    <!-- ─── CUSTOMIZE PET ─── -->
-    <div class="tab" id="tab-customize">
-      <div class="header" style="display:flex;justify-content:space-between;align-items:center"><div><h2>Customize Pet</h2><p>Change your pet's colors, size, name, and sounds</p></div></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
-        <!-- Preview -->
-        <div class="card" style="text-align:center">
-          <h3>Live Preview</h3>
-          <canvas id="pet-preview" width="200" height="200" style="border-radius:10px;background:#1a1a2e;margin:10px auto"></canvas>
-          <p id="preview-name" style="font-size:18px;font-weight:700;color:#fff;margin-top:8px">Blanky</p>
-        </div>
-        <!-- Controls -->
-        <div>
-          <div class="card">
-            <h3>Pet Name</h3>
-            <div class="form-group"><input id="cust-name" placeholder="Blanky" maxlength="20"></div>
-          </div>
-          <div class="card">
-            <h3>Colors</h3>
-            <div class="form-row-3">
-              <div class="form-group"><label>Body</label><input id="cust-body" type="color" value="#6366f1"></div>
-              <div class="form-group"><label>Outline</label><input id="cust-outline" type="color" value="#4f46e5"></div>
-              <div class="form-group"><label>Ears</label><input id="cust-ear" type="color" value="#a78bfa"></div>
-            </div>
-            <div class="form-row-3">
-              <div class="form-group"><label>Cheeks</label><input id="cust-cheek" type="color" value="#e0d4ff"></div>
-              <div class="form-group"><label>Eye</label><input id="cust-eye" type="color" value="#1a1a2e"></div>
-              <div class="form-group"><label>Nose</label><input id="cust-nose" type="color" value="#c7d2fe"></div>
-            </div>
-          </div>
-          <div class="card">
-            <h3>Size</h3>
-            <div class="form-group">
-              <input id="cust-size" type="range" min="0.5" max="2.0" step="0.1" value="1.0" style="width:100%">
-              <p style="font-size:12px;color:#7878a0;margin-top:4px">Size: <span id="cust-size-val">1.0</span>x</p>
-            </div>
-          </div>
-          <div class="card">
-            <h3>Sounds</h3>
-            <div class="form-group">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                <input id="cust-sounds" type="checkbox" checked>
-                <span>Enable sound effects</span>
-              </label>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-              <button class="btn btn-secondary btn-sm" onclick="testSound('click')">🔊 Click</button>
-              <button class="btn btn-secondary btn-sm" onclick="testSound('purr')">🔊 Purr</button>
-              <button class="btn btn-secondary btn-sm" onclick="testSound('bark')">🔊 Bark</button>
-              <button class="btn btn-secondary btn-sm" onclick="testSound('chirp')">🔊 Chirp</button>
-            </div>
-          </div>
-          <div class="card">
-            <h3>Accessories</h3>
-            <div class="form-row-3">
-              <div class="form-group"><label>Hat</label><select id="cust-hat"><option value="none">None</option><option value="crown">👑 Crown</option><option value="wizard">🧙 Wizard</option><option value="party">🎉 Party</option></select></div>
-              <div class="form-group"><label>Bow</label><select id="cust-bow"><option value="none">None</option><option value="red">🎀 Red</option><option value="blue">🎀 Blue</option></select></div>
-              <div class="form-group"><label>Glasses</label><select id="cust-glasses"><option value="false">No</option><option value="true">Yes 🤓</option></select></div>
-            </div>
-          </div>
-          <div class="card" style="margin-top:12px">
-            <h3>Character Rotation</h3>
-            <div class="form-group">
-              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-                <input id="cust-auto-cycle" type="checkbox" checked style="width:18px;height:18px">
-                <span><strong>Auto-cycle characters</strong><br><span style="font-size:11px;color:#7878a0">Randomly changes pet character every 3-6 minutes</span></span>
-              </label>
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="saveCustomize()" style="margin-top:10px"><i class="fas fa-save"></i> Save Customization</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ─── SETTINGS ─── -->
-    <div class="tab" id="tab-settings">
-      <div class="header"><h2>Settings</h2><p>Configure BLANKPET behavior</p></div>
-      <div class="card"><h3>Pet Configuration</h3>
-        <div class="form-row-3">
-          <div class="form-group"><label>Pet Name</label><input id="cfg-pet-name" placeholder="Blanky"></div>
-          <div class="form-group"><label>Temperature</label><input id="cfg-temp" type="number" step="0.1" min="0" max="2" placeholder="0.7"></div>
-          <div class="form-group"><label>Max Tokens</label><input id="cfg-tokens" type="number" placeholder="4096"></div>
-        </div>
-        <button class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save Settings</button>
-      </div>
-    </div>
-
-    <!-- ─── INTEGRATIONS ─── -->
+    <!-- INTEGRATIONS -->
     <div class="tab" id="tab-integrations">
-      <div class="header"><h2>Integrations</h2><p>Manage reminders, calendar, tasks, health, social, and more</p></div>
-
-      <!-- Quick Status -->
-      <div class="grid" id="integration-stats"></div>
-
-      <!-- Calendar -->
+      <div class="header"><h2>Integrations</h2><p>Connected modules</p></div>
       <div class="card">
-        <div class="card-header"><h3><i class="fas fa-calendar" style="color:#6366f1;margin-right:6px"></i> Calendar</h3><button class="btn btn-primary btn-sm" onclick="addCalendarEvent()"><i class="fas fa-plus"></i> Add Event</button></div>
-        <div id="integration-calendar">Loading...</div>
-        <div class="form-row" id="calendar-form" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #2a2a3a">
-          <div class="form-group"><label>Title</label><input id="cal-title" placeholder="Event name"></div>
-          <div class="form-group"><label>Date</label><input id="cal-date" type="date"></div>
-          <div class="form-group"><label>Time</label><input id="cal-time" type="time" value="09:00"></div>
-          <div class="form-group"><label>Category</label><select id="cal-category"><option value="event">Event</option><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="meeting">Meeting</option></select></div>
-          <div><button class="btn btn-primary" onclick="submitCalendarEvent()">Save Event</button> <button class="btn btn-secondary" onclick="document.getElementById('calendar-form').style.display='none'">Cancel</button></div>
+        <h3>🗓️ Google Calendar</h3>
+        <div id="google-status" style="font-size:12px;color:#7878a0;margin-bottom:14px">Checking status...</div>
+        <div id="google-setup-form" style="display:none">
+          <p style="font-size:12px;color:#7878a0;margin-bottom:10px">
+            Paste the Client ID and Client Secret from your Google Cloud Console OAuth credentials.
+            Redirect URI to use there: <code style="background:#22222e;padding:2px 6px;border-radius:4px">http://127.0.0.1:8010/api/google/callback</code>
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <input id="google-client-id" placeholder="Client ID" style="flex:1;min-width:220px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+            <input id="google-client-secret" placeholder="Client Secret" type="password" style="flex:1;min-width:180px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          </div>
+          <button class="btn btn-primary" style="padding:8px 16px" onclick="saveGoogleCredentials()">Save Credentials</button>
+        </div>
+        <div id="google-connect-actions" style="display:none">
+          <button class="btn btn-primary" style="padding:8px 16px" onclick="connectGoogle()">Connect Google Calendar</button>
+          <button class="btn btn-danger" style="padding:8px 16px" onclick="clearGoogleCredentials()">Remove Credentials</button>
+        </div>
+        <div id="google-sync-actions" style="display:none">
+          <button class="btn btn-ok" style="padding:8px 16px" onclick="syncGoogleCalendar()">Sync Now</button>
+          <button class="btn btn-danger" style="padding:8px 16px" onclick="disconnectGoogle()">Disconnect</button>
+          <span id="google-sync-status" style="font-size:12px;color:#22c55e;margin-left:10px"></span>
         </div>
       </div>
-
-      <!-- Reminders -->
       <div class="card">
-        <div class="card-header"><h3><i class="fas fa-bell" style="color:#f59e0b;margin-right:6px"></i> Reminders</h3><button class="btn btn-primary btn-sm" onclick="addReminder()"><i class="fas fa-plus"></i> Add Reminder</button></div>
-        <div id="integration-reminders">Loading...</div>
-        <div class="form-row" id="reminder-form" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #2a2a3a">
-          <div class="form-group"><label>Title</label><input id="rem-title" placeholder="Remind me to..."></div>
-          <div class="form-group"><label>Minutes from now</label><input id="rem-minutes" type="number" value="15"></div>
-          <div class="form-group"><label>Priority</label><select id="rem-priority"><option value="1">🔴 Urgent</option><option value="2">🟡 High</option><option value="3" selected>🟢 Normal</option><option value="4">🔵 Low</option></select></div>
-          <div class="form-group"><label>Category</label><select id="rem-category"><option value="general">General</option><option value="health">Health</option><option value="work">Work</option><option value="social">Social</option><option value="finance">Finance</option></select></div>
-          <div><button class="btn btn-primary" onclick="submitReminder()">Set Reminder</button> <button class="btn btn-secondary" onclick="document.getElementById('reminder-form').style.display='none'">Cancel</button></div>
+        <h3>🌤 Time &amp; Weather</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">
+          Ask the pet "what time is it" or "what's the weather". Default provider is Open-Meteo — free, no account, no API key.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="world-city-search" placeholder="Search a city (e.g. Ballarat)" style="flex:1;min-width:200px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff" onkeydown="if(event.key==='Enter')searchCity()">
+          <button class="btn btn-primary" style="padding:8px 14px" onclick="searchCity()">Search</button>
         </div>
-      </div>
-
-      <!-- To-Do -->
-      <div class="card">
-        <div class="card-header"><h3><i class="fas fa-check-circle" style="color:#22c55e;margin-right:6px"></i> To-Do List</h3><button class="btn btn-primary btn-sm" onclick="addTask()"><i class="fas fa-plus"></i> Add Task</button></div>
-        <div id="integration-todo">Loading...</div>
-        <div class="form-row" id="todo-form" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #2a2a3a">
-          <div class="form-group"><label>Task</label><input id="todo-title" placeholder="What to do?"></div>
-          <div class="form-group"><label>Due date</label><input id="todo-date" type="date"></div>
-          <div class="form-group"><label>Priority</label><select id="todo-priority"><option value="1">🔴 Urgent</option><option value="2">🟡 High</option><option value="3" selected>🟢 Normal</option><option value="4">🔵 Low</option></select></div>
-          <div class="form-group"><label>Category</label><select id="todo-category"><option value="general">General</option><option value="work">Work</option><option value="personal">Personal</option><option value="health">Health</option><option value="finance">Finance</option></select></div>
-          <div><button class="btn btn-primary" onclick="submitTask()">Add Task</button> <button class="btn btn-secondary" onclick="document.getElementById('todo-form').style.display='none'">Cancel</button></div>
+        <div id="world-city-results" style="margin-bottom:12px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="world-location-name" placeholder="Location name" style="flex:1;min-width:150px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="world-latitude" placeholder="Latitude" style="width:110px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <input id="world-longitude" placeholder="Longitude" style="width:110px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
         </div>
-      </div>
-
-      <!-- Health -->
-      <div class="card">
-        <div class="card-header"><h3><i class="fas fa-heart" style="color:#ef4444;margin-right:6px"></i> Health Coach</h3><div><button class="btn btn-sm btn-secondary" onclick="logWater()"><i class="fas fa-glass-water"></i> Water</button> <button class="btn btn-sm btn-secondary" onclick="logExercise()"><i class="fas fa-person-running"></i> Exercise</button></div></div>
-        <div id="integration-health">Loading...</div>
-      </div>
-
-      <!-- Social -->
-      <div class="card">
-        <div class="card-header"><h3><i class="fas fa-users" style="color:#8b5cf6;margin-right:6px"></i> Social</h3><button class="btn btn-primary btn-sm" onclick="addContact()"><i class="fas fa-plus"></i> Add Contact</button></div>
-        <div id="integration-social">Loading...</div>
-        <div class="form-row" id="contact-form" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #2a2a3a">
-          <div class="form-group"><label>Name</label><input id="con-name" placeholder="Friend's name"></div>
-          <div class="form-group"><label>Relationship</label><select id="con-relationship"><option value="friend">Friend</option><option value="family">Family</option><option value="work">Work</option><option value="other">Other</option></select></div>
-          <div class="form-group"><label>Birthday</label><input id="con-birthday" type="date"></div>
-          <div class="form-group"><label>Notes</label><input id="con-notes" placeholder="How you know them"></div>
-          <div><button class="btn btn-primary" onclick="submitContact()">Add Contact</button> <button class="btn btn-secondary" onclick="document.getElementById('contact-form').style.display='none'">Cancel</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="world-timezone" placeholder="Time zone (e.g. Australia/Melbourne) — blank = this PC" style="flex:1;min-width:220px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          <select id="world-units" style="padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+            <option value="celsius">°C</option>
+            <option value="fahrenheit">°F</option>
+          </select>
         </div>
+        <details style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-size:12px;color:#7878a0">Use a different weather service</summary>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <input id="world-weather-url" placeholder="Custom endpoint URL (leave blank for Open-Meteo)" style="flex:1;min-width:220px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+            <input id="world-api-key" placeholder="API key (only if required)" style="min-width:160px;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff">
+          </div>
+        </details>
+        <button class="btn btn-primary" style="padding:8px 16px" onclick="saveWorldConfig()">Save &amp; Test</button>
+        <div id="world-status" style="font-size:12px;color:#7878a0;margin-top:12px;min-height:16px"></div>
       </div>
-
-      <!-- Finance -->
       <div class="card">
-        <div class="card-header"><h3><i class="fas fa-coins" style="color:#22c55e;margin-right:6px"></i> Finance</h3></div>
-        <div id="integration-finance">Loading...</div>
+        <h3>🔊 Pet Voice</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">Pet speaks its messages out loud (free, no API key). Pick a voice, hit Test to hear it, then Use this voice.</p>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:#c0c0d0;margin-bottom:14px">
+          <input type="checkbox" id="voice-enabled" onchange="saveVoiceConfig()" style="width:18px;height:18px">
+          Enable pet voice
+        </label>
+        <div id="voice-preset-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <audio id="voice-preview-player" style="display:none"></audio>
+        <div id="voice-status" style="font-size:12px;color:#7878a0;margin-top:12px;min-height:16px"></div>
       </div>
-
-      <!-- News -->
       <div class="card">
-        <div class="card-header"><h3><i class="fas fa-newspaper" style="color:#a78bfa;margin-right:6px"></i> News & Scores</h3></div>
-        <div id="integration-news">Loading...</div>
+        <h3>🎵 Sound Effects</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">The exact clips the pet plays. Click one to hear it.</p>
+        <div id="sound-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        <audio id="sound-preview-player" style="display:none"></audio>
       </div>
-
-      <!-- Briefing -->
       <div class="card">
-        <div class="card-header"><h3><i class="fas fa-sun" style="color:#f59e0b;margin-right:6px"></i> Daily Briefing</h3><div><button class="btn btn-sm btn-secondary" onclick="getBriefing('morning')">🌅 Morning</button> <button class="btn btn-sm btn-secondary" onclick="getBriefing('evening')">🌙 Evening</button></div></div>
-        <div id="integration-briefing" style="font-size:12px;line-height:1.7;white-space:pre-wrap">Click a button to generate your briefing.</div>
+        <h3>💧 Care Reminders</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">How often your pet reminds you to take care of yourself. Values in minutes.</p>
+        <div class="grid" style="margin-bottom:0">
+          <div><label style="font-size:11px;color:#a0a0b8;display:block;margin-bottom:4px">💧 Water</label><input type="number" id="care-water" min="1" style="width:100%;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff"></div>
+          <div><label style="font-size:11px;color:#a0a0b8;display:block;margin-bottom:4px">🏃 Stretch</label><input type="number" id="care-stretch" min="1" style="width:100%;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff"></div>
+          <div><label style="font-size:11px;color:#a0a0b8;display:block;margin-bottom:4px">☕ Break</label><input type="number" id="care-break" min="1" style="width:100%;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff"></div>
+          <div><label style="font-size:11px;color:#a0a0b8;display:block;margin-bottom:4px">😴 Sleep</label><input type="number" id="care-sleep" min="1" style="width:100%;padding:8px;background:#22222e;border:1px solid #2a2a3a;border-radius:6px;color:#fff"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px;padding:8px 16px" onclick="saveCareConfig()">Save Intervals</button>
+        <span id="care-save-status" style="font-size:12px;color:#22c55e;margin-left:10px"></span>
       </div>
-    </div>
-
-    <!-- ─── LOGS ─── -->
-    <div class="tab" id="tab-logs">
-      <div class="header"><h2>System Logs</h2><p>Real-time activity feed</p></div>
       <div class="card">
-        <div style="background:#0a0a12; border-radius:6px; padding:16px; font-family:monospace; font-size:12px; max-height:400px; overflow-y:auto; white-space:pre-wrap;" id="log-output">Connecting to BLANKPET...</div>
+        <p style="font-size:13px;color:#a0a0b8">Integration Hub: Calendar, Reminders, Todo, Finance, Health, Social, Notifications, Briefing, News, Email — 10 modules loaded.</p>
       </div>
     </div>
   </main>
 </div>
 
 <script>
-const API = 'http://127.0.0.1:8010/admin';
-let state = {};
+const API = 'http://127.0.0.1:8010';
 
-// ─── TAB SWITCHING ───
-document.querySelectorAll('.nav button').forEach(btn => {
+document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
@@ -537,824 +323,791 @@ document.querySelectorAll('.nav button').forEach(btn => {
 function loadTab(tab) {
   if (tab === 'dashboard') loadDashboard();
   else if (tab === 'providers') loadProviders();
-  else if (tab === 'personas') loadPersonas();
-  else if (tab === 'memory') loadMemory();      else if (tab === 'customize') loadCustomize();
+  else if (tab === 'tasks') loadTasks();
   else if (tab === 'characters') loadCharacters();
-      else if (tab === 'settings') loadSettings();
-  else if (tab === 'integrations') loadIntegrations();
+  else if (tab === 'memory') loadMemory();
+  else if (tab === 'integrations') { loadCareConfig(); loadGoogleStatus(); loadVoiceConfig(); loadSounds(); loadWorldConfig(); }
 }
 
-// ─── DASHBOARD ───
-async function loadDashboard() {
+let VOICE_PRESET = 'cute';
+
+async function loadVoiceConfig() {
   try {
-    const res = await fetch(API + '/status');
+    const res = await fetch(API + '/api/voice-config');
     const data = await res.json();
-    state = data;
+    document.getElementById('voice-enabled').checked = data.enabled;
+    VOICE_PRESET = data.preset || 'cute';
+    renderVoicePresets(data.presets || []);
+  } catch (e) {}
+}
 
-    // Stats grid
-    const stats = document.getElementById('dashboard-stats');
-    const healthy = data.providers?.healthy || 0;
-    const total = data.providers?.total || 0;
-    stats.innerHTML = `
-      <div class="stat-card"><div class="label">Status</div><div class="value"><span class="status-dot online"></span> Running</div><div class="sub">All systems operational</div></div>
-      <div class="stat-card"><div class="label">Active Persona</div><div class="value" style="font-size:20px">${data.active_persona || 'default'}</div><div class="sub">${data.personas || 0} personas available</div></div>
-      <div class="stat-card"><div class="label">AI Providers</div><div class="value">${healthy}/${total}</div><div class="sub">${healthy === total ? 'All healthy' : 'Some providers down'}</div></div>
-      <div class="stat-card"><div class="label">Memory</div><div class="value" style="font-size:20px">${data.memory?.long_term?.facts || 0} facts</div><div class="sub">${data.memory?.semantic?.entries || 0} semantic entries</div></div>
-    `;
-
-    // Provider list
-    const provDiv = document.getElementById('dash-providers');
-    if (data.providers?.list) {
-      provDiv.innerHTML = data.providers.list.map(p => `
-        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #2a2a3a;font-size:13px">
-          <span class="status-dot ${p.healthy ? 'online' : 'offline'}"></span>
-          <strong>${p.name}</strong>
-          <span style="color:#7878a0;font-size:11px">${p.model}</span>
-          ${p.is_fallback ? '<span class="badge badge-fallback" style="font-size:10px;padding:1px 6px;border-radius:8px">FALLBACK</span>' : ''}
+function renderVoicePresets(presets) {
+  const box = document.getElementById('voice-preset-list');
+  if (!box) return;
+  box.innerHTML = presets.map(p => {
+    const active = p.key === VOICE_PRESET;
+    // "offline" vs "online" matters: the SAPI voices keep working with no
+    // network, the Google ones don't.
+    const engine = p.engine === 'sapi' ? 'Windows voice · offline' : 'Google voice · needs internet';
+    return `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
+                  background:${active ? '#1e2a44' : '#22222e'};
+                  border:1px solid ${active ? '#3b82f6' : '#2a2a3a'}">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;color:#e0e0f0">${p.label}${active ? ' <span style="color:#3b82f6;font-size:11px">● in use</span>' : ''}</div>
+          <div style="font-size:11px;color:#7878a0">${engine}</div>
         </div>
-      `).join('');
-    }
+        <button class="btn" style="padding:6px 12px;font-size:12px" onclick="testVoice('${p.key}', this)">Test</button>
+        <button class="btn ${active ? 'btn-ok' : 'btn-primary'}" style="padding:6px 12px;font-size:12px"
+                onclick="setVoicePreset('${p.key}')" ${active ? 'disabled' : ''}>
+          ${active ? 'Active' : 'Use this voice'}
+        </button>
+      </div>`;
+  }).join('');
+}
 
-    // Persona
-    document.getElementById('dash-persona').innerHTML = `<p style="color:#7878a0">Current: <strong style="color:#fff">${data.active_persona || 'default'}</strong></p>`;
+function voiceStatus(msg, color) {
+  const el = document.getElementById('voice-status');
+  if (el) { el.textContent = msg; el.style.color = color || '#7878a0'; }
+}
+
+async function testVoice(preset, btn) {
+  const original = btn.textContent;
+  btn.textContent = '...'; btn.disabled = true;
+  voiceStatus('Generating sample...');
+  try {
+    const res = await fetch(API + '/api/voice/preview', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({preset})
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText);
+    const player = document.getElementById('voice-preview-player');
+    // Release the previous clip's blob so repeated tests don't leak memory.
+    if (player.dataset.url) URL.revokeObjectURL(player.dataset.url);
+    const url = URL.createObjectURL(await res.blob());
+    player.dataset.url = url;
+    player.src = url;
+    await player.play();
+    voiceStatus('Playing sample.', '#22c55e');
   } catch (e) {
-    document.getElementById('dashboard-stats').innerHTML = `<div class="stat-card"><div class="label">Error</div><div class="value" style="font-size:16px;color:#ef4444">Cannot connect</div><div class="sub">Is BLANKPET running?</div></div>`;
+    voiceStatus('Could not play sample: ' + e.message, '#ef4444');
+  } finally {
+    btn.textContent = original; btn.disabled = false;
   }
 }
 
-// ─── PROVIDERS ───
+async function setVoicePreset(preset) {
+  try {
+    const res = await fetch(API + '/api/voice-config', {
+      method: 'PUT', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({preset})
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'save failed');
+    VOICE_PRESET = data.preset;
+    await loadVoiceConfig();
+    voiceStatus('Voice saved — the pet uses it on its next message.', '#22c55e');
+  } catch (e) {
+    voiceStatus('Could not save voice: ' + e.message, '#ef4444');
+  }
+}
+
+async function loadSounds() {
+  try {
+    const res = await fetch(API + '/api/sounds');
+    const data = await res.json();
+    const box = document.getElementById('sound-list');
+    if (!box) return;
+    box.innerHTML = (data.sounds || []).map(s =>
+      `<button class="btn btn-primary" style="padding:6px 12px;font-size:12px"
+               onclick="testSound('${s.key}')">${s.key}</button>`).join('');
+  } catch (e) {}
+}
+
+async function testSound(type) {
+  try {
+    const res = await fetch(API + '/admin/pet/sound/test', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({type})
+    });
+    if (!res.ok) throw new Error(res.statusText);
+    const player = document.getElementById('sound-preview-player');
+    if (player.dataset.url) URL.revokeObjectURL(player.dataset.url);
+    const url = URL.createObjectURL(await res.blob());
+    player.dataset.url = url;
+    player.src = url;
+    await player.play();
+  } catch (e) {
+    voiceStatus('Could not play sound: ' + e.message, '#ef4444');
+  }
+}
+
+async function saveVoiceConfig() {
+  const enabled = document.getElementById('voice-enabled').checked;
+  try {
+    await fetch(API + '/api/voice-config', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({enabled})});
+    voiceStatus(enabled ? 'Voice enabled.' : 'Voice muted.', '#22c55e');
+  } catch (e) {}
+}
+
+async function loadCareConfig() {
+  try {
+    const res = await fetch(API + '/api/care-config');
+    const cfg = await res.json();
+    document.getElementById('care-water').value = Math.round(cfg.water_seconds / 60);
+    document.getElementById('care-stretch').value = Math.round(cfg.stretch_seconds / 60);
+    document.getElementById('care-break').value = Math.round(cfg.break_seconds / 60);
+    document.getElementById('care-sleep').value = Math.round(cfg.sleep_seconds / 60);
+  } catch (e) {}
+}
+
+async function saveCareConfig() {
+  const body = {
+    water_seconds: (parseInt(document.getElementById('care-water').value) || 5) * 60,
+    stretch_seconds: (parseInt(document.getElementById('care-stretch').value) || 20) * 60,
+    break_seconds: (parseInt(document.getElementById('care-break').value) || 120) * 60,
+    sleep_seconds: (parseInt(document.getElementById('care-sleep').value) || 600) * 60,
+  };
+  try {
+    await fetch(API + '/api/care-config', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const status = document.getElementById('care-save-status');
+    status.textContent = 'Saved — pet will use new timing within a minute';
+    setTimeout(() => status.textContent = '', 3000);
+  } catch (e) {
+    alert('Failed to save');
+  }
+}
+
+async function loadGoogleStatus() {
+  try {
+    const res = await fetch(API + '/api/google/status');
+    const data = await res.json();
+    const statusEl = document.getElementById('google-status');
+    const setupForm = document.getElementById('google-setup-form');
+    const connectActions = document.getElementById('google-connect-actions');
+    const syncActions = document.getElementById('google-sync-actions');
+
+    setupForm.style.display = 'none';
+    connectActions.style.display = 'none';
+    syncActions.style.display = 'none';
+
+    if (data.connected) {
+      statusEl.textContent = '✅ Connected — pet will see your Google Calendar events';
+      syncActions.style.display = 'block';
+    } else if (data.configured) {
+      statusEl.textContent = 'Credentials saved. Click Connect to sign in with Google.';
+      connectActions.style.display = 'block';
+    } else {
+      statusEl.textContent = 'Not set up yet — add your Client ID/Secret below.';
+      setupForm.style.display = 'block';
+    }
+  } catch (e) {
+    document.getElementById('google-status').textContent = 'Unable to check status';
+  }
+}
+
+async function saveGoogleCredentials() {
+  const clientId = document.getElementById('google-client-id').value.trim();
+  const clientSecret = document.getElementById('google-client-secret').value.trim();
+  if (!clientId || !clientSecret) return alert('Both fields are required');
+  const res = await fetch(API + '/api/google/credentials', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({client_id: clientId, client_secret: clientSecret})});
+  const data = await res.json();
+  if (!data.success) return alert(data.error || 'Failed to save credentials');
+  loadGoogleStatus();
+}
+
+async function clearGoogleCredentials() {
+  if (!confirm('Remove saved Google credentials and disconnect?')) return;
+  await fetch(API + '/api/google/credentials', {method: 'DELETE'});
+  loadGoogleStatus();
+}
+
+function connectGoogle() {
+  window.open(API + '/api/google/connect', '_blank');
+}
+
+async function syncGoogleCalendar() {
+  const status = document.getElementById('google-sync-status');
+  status.textContent = 'Syncing...';
+  try {
+    const res = await fetch(API + '/api/google/sync', {method: 'POST'});
+    const data = await res.json();
+    status.textContent = data.success ? `Synced ${data.synced} events` : (data.error || 'Sync failed');
+    setTimeout(() => status.textContent = '', 4000);
+    loadTasks();
+  } catch (e) {
+    status.textContent = 'Sync failed';
+  }
+}
+
+async function disconnectGoogle() {
+  if (!confirm('Disconnect Google Calendar?')) return;
+  await fetch(API + '/api/google/disconnect', {method: 'POST'});
+  loadGoogleStatus();
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s ?? '';
+  return div.innerHTML;
+}
+
+async function loadDashboard() {
+  try {
+    const res = await fetch(API + '/admin/status');
+    const data = await res.json();
+    const healthy = data.providers?.healthy || 0;
+    const total = data.providers?.total || 0;
+    document.getElementById('dashboard-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num">&#10003;</div><div class="stat-label">Status: Running</div></div>
+      <div class="stat-card"><div class="stat-num">${data.active_persona || '?'}</div><div class="stat-label">Active Pet</div></div>
+      <div class="stat-card"><div class="stat-num">${healthy}/${total}</div><div class="stat-label">AI Providers</div></div>
+      <div class="stat-card"><div class="stat-num">${data.personas ?? '?'}</div><div class="stat-label">Personas</div></div>
+    `;
+    const list = data.providers?.list || [];
+    document.getElementById('dash-providers').innerHTML = list.length ? list.map(p => `
+      <div class="provider-row">
+        <span><span class="status-dot ${p.healthy ? 'online' : 'offline'}"></span><strong>${escapeHtml(p.name)}</strong></span>
+        <span style="color:#7878a0;font-size:11px">${escapeHtml(p.model)}</span>
+      </div>
+    `).join('') : '<p class="empty-msg">No providers configured</p>';
+  } catch (e) {
+    document.getElementById('dashboard-stats').innerHTML = '<p class="empty-msg">Cannot connect to BLANKPET. Is the pet running?</p>';
+  }
+}
+
 async function loadProviders() {
   try {
-    const res = await fetch(API + '/providers');
+    const res = await fetch(API + '/admin/providers');
     const providers = await res.json();
-    document.getElementById('provider-list').innerHTML = providers.map(p => `
-      <div class="provider-item">
-        <div class="provider-info">
-          <strong>${p.name}</strong>
-          <span class="model">${p.model}
-            <span class="badge ${p.is_fallback ? 'badge-fallback' : 'badge-ok'}" style="font-size:10px;padding:1px 8px;border-radius:8px">${p.type.toUpperCase()}</span>
-            ${p.enabled ? '' : '<span style="color:#ef4444;font-size:11px">DISABLED</span>'}
-          </span>
-        </div>
-        <div class="provider-actions">
-          <button class="toggle-switch ${p.enabled ? 'on' : ''}" onclick="toggleProvider('${p.id}', ${!p.enabled})"></button>
-          <button class="btn btn-secondary btn-sm" onclick="testProvider('${p.id}')"><i class="fas fa-plug"></i></button>
-        </div>
+    window._providers = providers;
+    const sorted = [...providers].sort((a, b) => (a.priority || 99) - (b.priority || 99));
+    setHTML('provider-list', sorted.length ? sorted.map(p => `
+      <div class="provider-row" style="flex-wrap:wrap;gap:6px">
+        <span style="flex:1;min-width:200px">
+          <span class="status-dot ${p.enabled ? 'online' : 'offline'}"></span><strong>${escapeHtml(p.name)}</strong>
+          <span style="color:#7878a0;font-size:11px">${escapeHtml(p.type)} &bull; ${escapeHtml(p.model)} &bull; priority ${p.priority ?? '-'}${p.api_key ? '' : (p.type === 'ollama' ? '' : ' &bull; <span style="color:#f59e0b">no key</span>')}</span>
+        </span>
+        <span id="probe-${p.id}" style="font-size:11px;color:#7878a0;min-width:80px"></span>
+        <button class="btn" onclick="probeProvider('${p.id}')">Test</button>
+        <button class="btn btn-warn" onclick="editProvider('${p.id}')">Edit</button>
+        <button class="btn ${p.enabled ? 'btn-danger' : 'btn-ok'}" onclick="toggleProvider('${p.id}', ${!p.enabled})">${p.enabled ? 'Disable' : 'Enable'}</button>
+        <button class="btn btn-danger" onclick="deleteProvider('${p.id}', '${escapeHtml(p.name).replace(/'/g, '&#39;')}')">Delete</button>
       </div>
-    `).join('');
+    `).join('') : '<p class="empty-msg">No providers configured</p>');
   } catch (e) {
-    document.getElementById('provider-list').innerHTML = '<p style="color:#ef4444">Failed to load providers</p>';
+    setHTML('provider-list', '<p class="empty-msg">Unable to load providers</p>');
   }
 }
 
 async function toggleProvider(id, enable) {
-  await fetch(API + '/providers/' + id + '/toggle', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({enabled: enable}) });
-  loadProviders();
-}
-
-async function testProvider(id) {
-  const res = await fetch(API + '/providers/' + id + '/test');
-  const data = await res.json();
-  alert(data.healthy ? '✅ Provider is healthy!' : '❌ Provider failed');
-}
-
-async function addProvider() {
-  const provider = {
-    id: 'custom-' + Date.now(),
-    name: document.getElementById('new-prov-name').value || 'Custom Provider',
-    type: document.getElementById('new-prov-type').value,
-    api_key: document.getElementById('new-prov-key').value,
-    model: document.getElementById('new-prov-model').value,
-    base_url: document.getElementById('new-prov-url').value,
-    priority: parseInt(document.getElementById('new-prov-priority').value) || 10,
-    enabled: true,
-  };
-  await fetch(API + '/providers', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(provider) });
-  loadProviders();
-}
-
-function refreshProviders() { loadProviders(); }
-
-// ─── PERSONAS ───
-async function loadPersonas() {
   try {
-    const res = await fetch(API + '/personas');
-    const personas = await res.json();
-    document.getElementById('persona-grid').innerHTML = personas.map(p => `
-      <div class="persona-card ${p.active ? 'active' : ''}" style="position:relative">
-        <div onclick="switchPersona('${p.name}')" style="cursor:pointer">
-          <h4>${p.name} ${p.active ? '⭐' : ''}</h4>
-          <p style="font-size:12px;color:#7878a0;margin-top:2px">${p.title || ''}</p>
-          <p style="font-size:12px;color:#7878a0;margin-top:4px">${p.description || 'No description'}</p>
-          <div class="traits">${(p.traits || []).slice(0,5).map(t => `<span class="trait">${t}</span>`).join('')}</div>
-          ${p.catchphrases && p.catchphrases.length ? `<p style="font-size:11px;color:#6366f1;margin-top:8px;font-style:italic">"${p.catchphrases[0]}"</p>` : ''}
-        </div>
-        <div style="display:flex;gap:6px;margin-top:10px;border-top:1px solid #2a2a3a;padding-top:10px">
-          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();editPersona('${p.name}')"><i class="fas fa-edit"></i> Edit</button>
-          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();switchPersona('${p.name}')" ${p.active ? 'disabled style="opacity:0.5"' : ''}><i class="fas fa-check"></i> ${p.active ? 'Active' : 'Activate'}</button>
-          ${p.name !== 'blanky' && p.name !== 'default' ? `<button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="event.stopPropagation();deletePersonaConfirm('${p.name}')"><i class="fas fa-trash"></i></button>` : ''}
-        </div>
-      </div>
-    `).join('');
-  } catch (e) {
-    document.getElementById('persona-grid').innerHTML = '<p style="color:#ef4444">Failed to load personas</p>';
-  }
-}
-
-async function switchPersona(name) {
-  await fetch(API + '/personas/' + encodeURIComponent(name) + '/activate', { method: 'POST' });
-  loadPersonas();
-  loadDashboard();
-}
-
-// ─── PERSONA EDITOR ───
-function showCreatePersona() {
-  document.getElementById('editor-title').textContent = 'Create New Persona';
-  document.getElementById('pe-editing-name').value = '';
-  document.getElementById('pe-name').value = '';
-  document.getElementById('pe-title').value = '';
-  document.getElementById('pe-description').value = '';
-  document.getElementById('pe-character-type').value = 'default';
-  document.getElementById('pe-traits').value = '';
-  document.getElementById('pe-voice-style').value = 'warm and conversational';
-  document.getElementById('pe-formality').value = '0.3';
-  document.getElementById('pe-humor').value = '0.6';
-  document.getElementById('pe-empathy').value = '0.8';
-  document.getElementById('pe-enthusiasm').value = '0.7';
-  document.getElementById('pe-catchphrases').value = '';
-  document.getElementById('pe-reactions').value = '';
-  document.getElementById('pe-delete-btn').style.display = 'none';
-  const editor = document.getElementById('persona-editor');
-  editor.style.display = 'flex';
-}
-
-async function editPersona(name) {
-  try {
-    const res = await fetch(API + '/personas');
-    const personas = await res.json();
-    const p = personas.find(x => x.name === name);
-    if (!p) return;
-    document.getElementById('editor-title').textContent = 'Edit: ' + name;
-    document.getElementById('pe-editing-name').value = name;
-    document.getElementById('pe-name').value = p.name || '';
-    document.getElementById('pe-title').value = p.title || '';
-    document.getElementById('pe-description').value = p.description || '';
-    document.getElementById('pe-traits').value = (p.traits || []).join(', ');
-    document.getElementById('pe-voice-style').value = p.voice_style || '';
-    document.getElementById('pe-formality').value = p.formality || 0.3;
-    document.getElementById('pe-humor').value = p.humor || 0.5;
-    document.getElementById('pe-empathy').value = p.empathy || 0.8;
-    document.getElementById('pe-enthusiasm').value = p.enthusiasm || 0.7;
-    document.getElementById('pe-catchphrases').value = (p.catchphrases || []).join('\n');
-    const reaction = p.behavior?.reaction_to || {};
-    document.getElementById('pe-reactions').value = Object.keys(reaction).length ? JSON.stringify(reaction, null, 2) : '';
-    document.getElementById('pe-character-type').value = p.character_type || 'default';
-    document.getElementById('pe-delete-btn').style.display = name !== 'blanky' && name !== 'default' ? 'inline-flex' : 'none';
-    document.getElementById('persona-editor').style.display = 'flex';
-  } catch (e) {
-    alert('Failed to load persona details');
-  }
-}
-
-function closePersonaEditor() {
-  document.getElementById('persona-editor').style.display = 'none';
-}
-
-async function savePersona() {
-  const editingName = document.getElementById('pe-editing-name').value;
-  const name = document.getElementById('pe-name').value.trim();
-  if (!name) return alert('Name is required');
-  const traits = document.getElementById('pe-traits').value.split(',').map(t => t.trim()).filter(Boolean);
-  const catchphrases = document.getElementById('pe-catchphrases').value.split('\n').map(c => c.trim()).filter(Boolean);
-  let reactions = {};
-  try { reactions = JSON.parse(document.getElementById('pe-reactions').value || '{}'); } catch(e) { alert('Invalid JSON in reactions'); return; }
-  const config = {
-    name: name,
-    title: document.getElementById('pe-title').value.trim(),
-    description: document.getElementById('pe-description').value.trim(),
-    character_type: document.getElementById('pe-character-type').value,
-    personality: { traits, mood_range: traits.slice(0, 4) },
-    voice: {
-      style: document.getElementById('pe-voice-style').value.trim(),
-      formality: parseFloat(document.getElementById('pe-formality').value) || 0.3,
-      humor: parseFloat(document.getElementById('pe-humor').value) || 0.5,
-      empathy: parseFloat(document.getElementById('pe-empathy').value) || 0.8,
-      enthusiasm: parseFloat(document.getElementById('pe-enthusiasm').value) || 0.7,
-      catchphrases,
-    },
-    behavior: { idle_actions: ['observing', 'thinking'], reaction_to: reactions },
-    voice_lines: {
-      greet: '👋', acks: ['~♪', '😊', 'hehe'],
-      pet_hold: 'hehe~ 😊', pet_lines: ['hehe~', 'more...', 'nice~ 😊'],
-      tap_lines: ['hm?', '!', 'hey?'], chat_fallback: 'hmm?',
-    },
-    sprites: { idle: 'idle.png', happy: 'happy.png', sleep: 'sleep.png', color_scheme: ['#6366f1', '#8b5cf6', '#a78bfa'] },
-  };
-  try {
-    if (editingName) {
-      await fetch(API + '/personas/' + encodeURIComponent(editingName), {
-        method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(config)
-      });
-    } else {
-      await fetch(API + '/personas', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(config)
-      });
-    }
-    closePersonaEditor();
-    loadPersonas();
-  } catch (e) {
-    alert('Failed to save persona: ' + e.message);
-  }
-}
-
-async function deletePersonaConfirm(name) {
-  if (!confirm('Delete persona "' + name + '"? This cannot be undone.')) return;
-  try {
-    await fetch(API + '/personas/' + encodeURIComponent(name), { method: 'DELETE' });
-    loadPersonas();
-  } catch (e) {
-    alert('Failed to delete persona');
-  }
-}
-
-async function deletePersona() {
-  const name = document.getElementById('pe-editing-name').value;
-  if (!name) return;
-  await deletePersonaConfirm(name);
-  closePersonaEditor();
-}
-
-// ─── MEMORY ───
-async function loadMemory() {
-  try {
-    const res = await fetch(API + '/memory');
-    const data = await res.json();
-    document.getElementById('memory-stats').innerHTML = `
-      <div class="stat-card"><div class="label">Short Term</div><div class="value" style="font-size:20px">${data.short_term?.count || 0}</div><div class="sub">messages in buffer</div></div>
-      <div class="stat-card"><div class="label">Long Term Facts</div><div class="value" style="font-size:20px">${data.long_term?.facts || 0}</div><div class="sub">${data.long_term?.learnings || 0} patterns learned</div></div>
-      <div class="stat-card"><div class="label">Semantic Entries</div><div class="value" style="font-size:20px">${data.semantic?.entries || 0}</div><div class="sub">vector search memories</div></div>
-      <div class="stat-card"><div class="label">Conversations</div><div class="value" style="font-size:20px">${data.long_term?.conversations || 0}</div><div class="sub">sessions recorded</div></div>
-    `;
-    document.getElementById('memory-facts').innerHTML = '<p style="color:#7878a0">Memory browser coming soon...</p>';
-  } catch (e) {
-    document.getElementById('memory-stats').innerHTML = '<p style="color:#ef4444">Failed to load memory stats</p>';
-  }
-}
-
-async function clearMemory(type) {
-  if (!confirm('Clear ' + type + ' memory?')) return;
-  await fetch(API + '/memory/clear', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({type}) });
-  loadMemory();
-}
-
-// ─── SETTINGS ───
-async function loadSettings() {
-  try {
-    const res = await fetch(API + '/config');
-    const cfg = await res.json();
-    document.getElementById('cfg-pet-name').value = cfg.pet?.name || 'Blanky';
-    document.getElementById('cfg-temp').value = cfg.brain?.temperature || 0.7;
-    document.getElementById('cfg-tokens').value = cfg.brain?.max_tokens || 4096;
+    await fetch(API + '/admin/providers/' + id + '/toggle', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({enabled: enable}) });
+    loadProviders();
   } catch (e) {}
 }
 
-// ─── CUSTOMIZE PET ───
-let custColors = {};
+// Sensible defaults per type, so adding a provider is mostly picking and naming.
+const PROVIDER_DEFAULTS = {
+  openai:    {url: 'https://api.openai.com/v1', model: 'gpt-4o-mini'},
+  anthropic: {url: 'https://api.anthropic.com/v1', model: 'claude-3-5-sonnet-20241022'},
+  google:    {url: 'https://generativelanguage.googleapis.com/v1', model: 'gemini-1.5-pro'},
+  ollama:    {url: 'http://127.0.0.1:11434', model: 'qwen2.5:7b'},
+};
 
-async function loadCustomize() {
+function providerTypeChanged() {
+  // Only prefill blank fields — never overwrite something already typed.
+  const t = document.getElementById('provider-type').value;
+  const d = PROVIDER_DEFAULTS[t] || {};
+  const url = document.getElementById('provider-url');
+  const model = document.getElementById('provider-model');
+  if (!url.value.trim()) url.value = d.url || '';
+  if (!model.value.trim()) model.value = d.model || '';
+  document.getElementById('provider-key').placeholder =
+    t === 'ollama' ? 'not needed for local ollama' : 'API key (blank keeps existing)';
+}
+
+function resetProviderForm() {
+  document.getElementById('provider-edit-id').value = '';
+  ['provider-name', 'provider-model', 'provider-url', 'provider-key', 'provider-priority', 'provider-timeout']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('provider-form-title').textContent = '➕ Add provider';
+  document.getElementById('provider-cancel-edit').style.display = 'none';
+  document.getElementById('provider-form-status').textContent = '';
+}
+
+function editProvider(id) {
+  const p = (window._providers || []).find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('provider-edit-id').value = p.id;
+  document.getElementById('provider-name').value = p.name || '';
+  document.getElementById('provider-type').value = p.type || 'openai';
+  document.getElementById('provider-model').value = p.model || '';
+  document.getElementById('provider-url').value = p.base_url || '';
+  document.getElementById('provider-priority').value = p.priority ?? '';
+  document.getElementById('provider-timeout').value = p.timeout ?? '';
+  // Never prefill the key: the API only ever returns it masked, and writing that
+  // mask back would destroy the real secret.
+  document.getElementById('provider-key').value = '';
+  document.getElementById('provider-form-title').textContent = '✏️ Edit ' + p.name;
+  document.getElementById('provider-cancel-edit').style.display = 'inline-block';
+  document.getElementById('provider-form-status').textContent = 'Leave the key blank to keep the stored one.';
+  document.getElementById('provider-form-title').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+async function saveProvider() {
+  const id = document.getElementById('provider-edit-id').value;
+  const body = {
+    name: document.getElementById('provider-name').value.trim(),
+    type: document.getElementById('provider-type').value,
+    model: document.getElementById('provider-model').value.trim(),
+    base_url: document.getElementById('provider-url').value.trim(),
+    api_key: document.getElementById('provider-key').value.trim(),
+    priority: document.getElementById('provider-priority').value || 50,
+    timeout: document.getElementById('provider-timeout').value || 30,
+  };
+  const status = document.getElementById('provider-form-status');
+  status.textContent = 'Saving...';
   try {
-    const res = await fetch(API + '/pet/customize');
-    const cfg = await res.json();
-    document.getElementById('cust-name').value = cfg.name || 'Blanky';
-    document.getElementById('preview-name').textContent = cfg.name || 'Blanky';
-    document.getElementById('cust-size').value = cfg.size || 1.0;
-    document.getElementById('cust-size-val').textContent = (cfg.size || 1.0).toFixed(1);
-    const c = cfg.colors || {};
-    document.getElementById('cust-body').value = c.body || '#6366f1';
-    document.getElementById('cust-outline').value = c.outline || '#4f46e5';
-    document.getElementById('cust-ear').value = c.ear || '#a78bfa';
-    document.getElementById('cust-cheek').value = c.cheek || '#e0d4ff';
-    document.getElementById('cust-eye').value = c.eye || '#1a1a2e';
-    document.getElementById('cust-nose').value = c.nose || '#c7d2fe';
-    document.getElementById('cust-sounds').checked = cfg.sounds?.enabled !== false;
-    const acc = cfg.accessories || {};
-    document.getElementById('cust-hat').value = acc.hat || 'none';
-    document.getElementById('cust-bow').value = acc.bow || 'none';
-    document.getElementById('cust-glasses').value = acc.glasses ? 'true' : 'false';
-    document.getElementById('cust-auto-cycle').checked = cfg.auto_cycle_characters !== false;
-    custColors = c;
-    drawPetPreview();
-    // Live update on color change
-    ['cust-body','cust-outline','cust-ear','cust-cheek','cust-eye','cust-nose'].forEach(id => {
-      document.getElementById(id).addEventListener('input', (e) => {
-        const key = id.replace('cust-','');
-        custColors[key] = e.target.value;
-        drawPetPreview();
-      });
+    const res = await fetch(API + '/admin/providers' + (id ? '/' + id : ''), {
+      method: id ? 'PUT' : 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
     });
-    document.getElementById('cust-name').addEventListener('input', (e) => {
-      document.getElementById('preview-name').textContent = e.target.value || 'Pet';
-    });
-    document.getElementById('cust-size').addEventListener('input', (e) => {
-      document.getElementById('cust-size-val').textContent = parseFloat(e.target.value).toFixed(1);
-      drawPetPreview();
-    });
-  } catch(e) { console.error('Failed to load customization:', e); }
-}
-
-function drawPetPreview() {
-  const canvas = document.getElementById('pet-preview');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const size = parseFloat(document.getElementById('cust-size')?.value || 1.0);
-  const W = 200, H = 200, cx = W/2, cy = H/2 + 20;
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, W, H);
-  const s = size;
-  const body = custColors.body || '#6366f1';
-  const outline = custColors.outline || '#4f46e5';
-  const ear = custColors.ear || '#a78bfa';
-  const cheek = custColors.cheek || '#e0d4ff';
-  const eye = custColors.eye || '#1a1a2e';
-  const nose = custColors.nose || '#c7d2fe';
-  ctx.save();
-  ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy);
-  // Ears
-  ctx.fillStyle = body; ctx.strokeStyle = outline; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(cx-28, cy-50); ctx.lineTo(cx-18, cy-75); ctx.lineTo(cx-8, cy-50); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx+8, cy-50); ctx.lineTo(cx+18, cy-75); ctx.lineTo(cx+28, cy-50); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = ear;
-  ctx.beginPath(); ctx.moveTo(cx-24, cy-48); ctx.lineTo(cx-18, cy-65); ctx.lineTo(cx-12, cy-48); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx+12, cy-48); ctx.lineTo(cx+18, cy-65); ctx.lineTo(cx+24, cy-48); ctx.closePath(); ctx.fill();
-  // Head
-  ctx.fillStyle = body; ctx.strokeStyle = outline;
-  ctx.beginPath(); ctx.ellipse(cx, cy-30, 30, 28, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  // Eyes (happy)
-  ctx.fillStyle = 'white';
-  ctx.beginPath(); ctx.ellipse(cx-10, cy-36, 6, 8, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx+10, cy-36, 6, 8, 0, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = eye;
-  ctx.beginPath(); ctx.ellipse(cx-10, cy-34, 3, 4, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx+10, cy-34, 3, 4, 0, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = 'white';
-  ctx.beginPath(); ctx.ellipse(cx-11, cy-36, 1.5, 1.5, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx+9, cy-36, 1.5, 1.5, 0, 0, Math.PI*2); ctx.fill();
-  // Cheeks
-  ctx.fillStyle = cheek;
-  ctx.beginPath(); ctx.ellipse(cx-22, cy-26, 6, 4, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx+22, cy-26, 6, 4, 0, 0, Math.PI*2); ctx.fill();
-  // Nose
-  ctx.fillStyle = nose;
-  ctx.beginPath(); ctx.ellipse(cx, cy-22, 3, 2, 0, 0, Math.PI*2); ctx.fill();
-  // Mouth (happy)
-  ctx.strokeStyle = outline; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(cx, cy-18, 6, 0.1*Math.PI, 0.9*Math.PI); ctx.stroke();
-  // Body
-  ctx.fillStyle = body; ctx.strokeStyle = outline; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(cx, cy+18, 35, 25, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  // Paws
-  ctx.beginPath(); ctx.ellipse(cx-22, cy+35, 10, 7, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(cx+22, cy+35, 10, 7, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-async function saveCustomize() {
-  const cfg = {
-    name: document.getElementById('cust-name').value || 'Blanky',
-    size: parseFloat(document.getElementById('cust-size').value) || 1.0,
-    colors: {
-      body: document.getElementById('cust-body').value,
-      outline: document.getElementById('cust-outline').value,
-      ear: document.getElementById('cust-ear').value,
-      cheek: document.getElementById('cust-cheek').value,
-      eye: document.getElementById('cust-eye').value,
-      nose: document.getElementById('cust-nose').value,
-    },
-    sounds: { enabled: document.getElementById('cust-sounds').checked },
-    auto_cycle_characters: document.getElementById('cust-auto-cycle').checked,
-    accessories: {
-      hat: document.getElementById('cust-hat').value,
-      bow: document.getElementById('cust-bow').value,
-      glasses: document.getElementById('cust-glasses').value === 'true',
-    },
-  };
-  try {
-    await fetch(API + '/pet/customize', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(cfg) });
-    alert('✅ Pet customized! Changes will appear on the next pet restart.');
-  } catch(e) { alert('Failed to save: ' + e.message); }
-}
-
-function testSound(type) {
-  // Send to server to play via winsound
-  fetch(API + '/pet/sound/test', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({type}) });
-}
-
-// ─── CHARACTERS ───
-async function loadCharacters() {
-  try {
-    const res = await fetch(API + '/characters');
-    const chars = await res.json();
-    document.getElementById('character-grid').innerHTML = chars.length ? chars.map(c => `
-      <div class="persona-card" style="position:relative">
-        <div style="display:flex;gap:12px;align-items:flex-start">
-          ${c.sprites && c.sprites.length ? `<img src="/admin/characters/${c.id}/sprite/${c.sprites[0]}" style="width:64px;height:64px;border-radius:8px;background:#22222e;object-fit:cover" onerror="this.style.display='none'">` : `<div style="width:64px;height:64px;border-radius:8px;background:#22222e;display:flex;align-items:center;justify-content:center;font-size:28px">🎨</div>`}
-          <div style="flex:1">
-            <h4>${c.name || c.id}</h4>
-            <p style="font-size:12px;color:#7878a0;margin-top:2px">${c.description || 'No description'}</p>
-            <p style="font-size:11px;color:#6366f1;margin-top:4px">${c.sprites ? c.sprites.length + ' sprites' : 'No sprites uploaded'}</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:12px;border-top:1px solid #2a2a3a;padding-top:10px">
-          <button class="btn btn-secondary btn-sm" onclick="editCharacter('${c.id}')"><i class="fas fa-edit"></i> Edit</button>
-          <button class="btn btn-secondary btn-sm" onclick="uploadSprite('${c.id}')"><i class="fas fa-upload"></i> Upload Sprite</button>
-          <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="deleteCharacterConfirm('${c.id}')"><i class="fas fa-trash"></i></button>
-        </div>
-      </div>
-    `).join('') : '<p style="color:#7878a0;grid-column:1/-1">No custom characters yet. Click "New Character" to create one!</p>';
-  } catch(e) {
-    document.getElementById('character-grid').innerHTML = '<p style="color:#ef4444">Failed to load characters</p>';
-  }
-}
-
-function showCreateCharacter() {
-  document.getElementById('char-editor-title').textContent = 'New Character';
-  document.getElementById('ce-editing-id').value = '';
-  document.getElementById('ce-id').value = '';
-  document.getElementById('ce-id').disabled = false;
-  document.getElementById('ce-display').value = '';
-  document.getElementById('ce-desc').value = '';
-  document.getElementById('ce-fw').value = '128';
-  document.getElementById('ce-fh').value = '128';
-  document.getElementById('ce-cols').value = '8';
-  document.getElementById('ce-rows').value = '9';
-  document.getElementById('ce-states').value = 'idle,walk,looking_around,sleep,work,playful,happy,sad,drag';
-  document.getElementById('ce-delete-btn').style.display = 'none';
-  document.getElementById('char-editor').style.display = 'flex';
-}
-
-async function editCharacter(id) {
-  try {
-    const res = await fetch(API + '/characters');
-    const chars = await res.json();
-    const c = chars.find(x => x.id === id);
-    if (!c) return;
-    document.getElementById('char-editor-title').textContent = 'Edit: ' + (c.name || id);
-    document.getElementById('ce-editing-id').value = id;
-    document.getElementById('ce-id').value = id;
-    document.getElementById('ce-id').disabled = true;
-    document.getElementById('ce-display').value = c.name || '';
-    document.getElementById('ce-desc').value = c.description || '';
-    document.getElementById('ce-delete-btn').style.display = 'inline-flex';
-    document.getElementById('char-editor').style.display = 'flex';
-  } catch(e) { alert('Failed to load character'); }
-}
-
-function closeCharEditor() { document.getElementById('char-editor').style.display = 'none'; }
-
-async function saveCharacter() {
-  const editingId = document.getElementById('ce-editing-id').value;
-  const id = document.getElementById('ce-id').value.trim().toLowerCase().replace(/\s+/g, '-');
-  if (!id) return alert('Character ID is required');
-  const data = {
-    name: id,
-    displayName: document.getElementById('ce-display').value.trim() || id,
-    description: document.getElementById('ce-desc').value.trim(),
-    frameWidth: parseInt(document.getElementById('ce-fw').value) || 128,
-    frameHeight: parseInt(document.getElementById('ce-fh').value) || 128,
-    cols: parseInt(document.getElementById('ce-cols').value) || 8,
-    rows: parseInt(document.getElementById('ce-rows').value) || 9,
-    states: document.getElementById('ce-states').value.split(',').map(s => s.trim()).filter(Boolean),
-  };
-  try {
-    if (editingId) {
-      await fetch(API + '/characters/' + editingId, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
-    } else {
-      await fetch(API + '/characters', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
-    }
-    closeCharEditor(); loadCharacters();
-  } catch(e) { alert('Failed to save: ' + e.message); }
-}
-
-async function deleteCharacterConfirm(id) {
-  if (!confirm('Delete character "' + id + '"? This cannot be undone.')) return;
-  await fetch(API + '/characters/' + id, { method: 'DELETE' });
-  loadCharacters();
-}
-
-function uploadSprite(id) {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.png,.webp,.gif,.jpg';
-  input.onchange = async () => {
-    const file = input.files[0];
-    if (!file) return;
-    const formData = new FormData();
-    formData.append('file', file);
-    try {
-      const res = await fetch(API + '/characters/' + id + '/upload-sprite', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.success) { alert('✅ Uploaded ' + file.name + ' (' + Math.round(data.size/1024) + 'KB)'); loadCharacters(); }
-      else alert('❌ Upload failed: ' + data.error);
-    } catch(e) { alert('Upload failed: ' + e.message); }
-  };
-  input.click();
-}
-
-async function saveSettings() {
-  const updates = {
-    pet: { name: document.getElementById('cfg-pet-name').value },
-    brain: {
-      temperature: parseFloat(document.getElementById('cfg-temp').value) || 0.7,
-      max_tokens: parseInt(document.getElementById('cfg-tokens').value) || 4096,
-    }
-  };
-  await fetch(API + '/config', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(updates) });
-  alert('✅ Settings saved!');
-}
-
-// ─── INTEGRATIONS ───
-const API_INT = 'http://127.0.0.1:8010/api';
-
-async function loadIntegrations() {
-  loadIntegrationStatus();
-  loadCalendar();
-  loadReminders();
-  loadTasks();
-  loadHealth();
-  loadSocial();
-  loadFinance();
-  loadNews();
-}
-
-async function loadIntegrationStatus() {
-  try {
-    const res = await fetch(API_INT + '/integrations');
     const data = await res.json();
-    const modules = data.modules || {};
-    const count = Object.keys(modules).length;
-    document.getElementById('integration-stats').innerHTML = `
-      <div class="stat-card"><div class="label">Modules Active</div><div class="value" style="font-size:24px">${count}</div><div class="sub">calendar, reminders, todo, health, social, finance, news</div></div>
-      <div class="stat-card"><div class="label">Upcoming Items</div><div class="value" style="font-size:24px" id="upcoming-count">...</div><div class="sub">events, reminders, and tasks</div></div>
-    `;
-    // Load upcoming count
-    try {
-      const upRes = await fetch(API_INT + '/integrations/upcoming?limit=50');
-      const upData = await upRes.json();
-      document.getElementById('upcoming-count').textContent = (upData.length || upData.total) || 0;
-    } catch(e) {}
-  } catch(e) {
-    document.getElementById('integration-stats').innerHTML = '<div class="stat-card"><div class="label">Status</div><div class="value" style="font-size:16px">Hub offline</div></div>';
+    if (!data.success) { status.textContent = '✗ ' + (data.error || 'Save failed'); return; }
+    resetProviderForm();
+    status.textContent = id ? '✓ Updated.' : '✓ Added. Hit Test to check it works.';
+    loadProviders();
+  } catch (e) {
+    status.textContent = '✗ Save failed — is the pet running?';
   }
 }
 
-// ─── Calendar ───
-async function loadCalendar() {
+async function deleteProvider(id, name) {
+  if (!confirm(`Delete provider "${name}"? This removes it from providers.json.`)) return;
   try {
-    const res = await fetch(API_INT + '/integrations/modules/calendar');
-    const data = await res.json();
-    const events = data.events || [];
-    if (!events.length) {
-      document.getElementById('integration-calendar').innerHTML = '<p style="color:#7878a0;font-size:13px">No events yet. Add your first event!</p>';
-      return;
+    await fetch(`${API}/admin/providers/${id}`, {method: 'DELETE'});
+    loadProviders();
+  } catch (e) {}
+}
+
+// Live check — actually calls the provider, unlike the cached health status.
+async function probeProvider(id) {
+  const cell = document.getElementById('probe-' + id);
+  if (cell) cell.textContent = 'testing...';
+  try {
+    const r = await (await fetch(`${API}/admin/providers/${id}/probe`)).json();
+    if (!cell) return;
+    cell.style.color = r.ok ? '#22c55e' : '#f87171';
+    cell.textContent = r.ok ? `✓ ${r.ms}ms` : `✗ ${r.error || 'failed'}`;
+    cell.title = r.detail || r.error || '';
+    if (r.detail && r.model_ready === false) {
+      cell.style.color = '#f59e0b';
+      cell.textContent = '⚠ model missing';
     }
-    const now = Date.now() / 1000;
-    const upcoming = events.filter(e => (e.start_time || 0) > now).sort((a,b) => (a.start_time||0) - (b.start_time||0)).slice(0,10);
-    document.getElementById('integration-calendar').innerHTML = upcoming.map(e => {
-      const d = new Date((e.start_time || 0) * 1000);
-      return `<div class="memory-entry"><div class="meta">${d.toLocaleDateString()} ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${e.category||'event'}</div><div class="text">${e.title}</div></div>`;
-    }).join('') || '<p style="color:#7878a0;font-size:13px">No upcoming events</p>';
-  } catch(e) {
-    document.getElementById('integration-calendar').innerHTML = '<p style="color:#7878a0;font-size:13px">Calendar module ready — add events to see them here</p>';
+  } catch (e) {
+    if (cell) { cell.style.color = '#f87171'; cell.textContent = '✗ error'; }
   }
 }
 
-function addCalendarEvent() {
-  document.getElementById('calendar-form').style.display = 'grid';
-  document.getElementById('cal-date').value = new Date().toISOString().split('T')[0];
-}
-
-async function submitCalendarEvent() {
-  const title = document.getElementById('cal-title').value;
-  const date = document.getElementById('cal-date').value;
-  const time = document.getElementById('cal-time').value;
-  const category = document.getElementById('cal-category').value;
-  if (!title) return alert('Enter a title');
-  const dt = new Date(`${date}T${time}`);
-  await fetch(API_INT + '/integrations/calendar', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({title, start_time: dt.getTime()/1000, category})
-  });
-  document.getElementById('calendar-form').style.display = 'none';
-  document.getElementById('cal-title').value = '';
-  loadCalendar();
-}
-
-// ─── Reminders ───
-async function loadReminders() {
-  try {
-    const res = await fetch(API_INT + '/integrations/upcoming?limit=20');
-    const data = await res.json();
-    const reminders = (data.reminders || data.filter?.(d => d.type === 'reminder') || []).slice(0,10);
-    document.getElementById('integration-reminders').innerHTML = reminders.length ? reminders.map(r =>
-      `<div class="memory-entry"><div class="meta">${r.priority <= 2 ? '🔴' : '🟢'} ${r.category||'general'}</div><div class="text">${r.title}</div></div>`
-    ).join('') : '<p style="color:#7878a0;font-size:13px">No reminders set. Add one!</p>';
-  } catch(e) {
-    document.getElementById('integration-reminders').innerHTML = '<p style="color:#7878a0;font-size:13px">Reminder engine ready</p>';
-  }
-}
-
-function addReminder() {
-  document.getElementById('reminder-form').style.display = 'grid';
-}
-
-async function submitReminder() {
-  const title = document.getElementById('rem-title').value;
-  const minutes = parseInt(document.getElementById('rem-minutes').value) || 15;
-  const priority = parseInt(document.getElementById('rem-priority').value) || 3;
-  const category = document.getElementById('rem-category').value;
-  if (!title) return alert('Enter a reminder');
-  await fetch(API_INT + '/integrations/reminder', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({title, time: Date.now()/1000 + minutes*60, priority, category, note:''})
-  });
-  document.getElementById('reminder-form').style.display = 'none';
-  document.getElementById('rem-title').value = '';
-  loadReminders();
-}
-
-// ─── To-Do ───
 async function loadTasks() {
   try {
-    const res = await fetch(API_INT + '/integrations/modules/todo');
+    const res = await fetch(API + '/api/tasks');
     const data = await res.json();
     const tasks = data.tasks || [];
-    const pending = tasks.filter(t => !t.completed).slice(0,10);
-    document.getElementById('integration-todo').innerHTML = pending.length ? pending.map(t =>
-      `<div class="memory-entry" style="cursor:pointer" onclick="completeTask('${t.id}')">
-        <div class="meta">${t.priority <= 2 ? '🔴' : '🟢'} ${t.category||'general'}${t.due_date ? ' · due ' + new Date(t.due_date*1000).toLocaleDateString() : ''}</div>
-        <div class="text">${t.title} <span style="color:#6366f1;font-size:11px">(click to complete)</span></div>
-      </div>`
-    ).join('') : '<p style="color:#7878a0;font-size:13px">All done! 🎉 Add a task.</p>';
-  } catch(e) {
-    document.getElementById('integration-todo').innerHTML = '<p style="color:#7878a0;font-size:13px">To-Do module ready</p>';
+    const reminders = data.reminders || [];
+    const events = data.events || [];
+
+    document.getElementById('task-count').textContent = tasks.length;
+    document.getElementById('reminder-count').textContent = reminders.length;
+    document.getElementById('event-count').textContent = events.length;
+
+    const sortedTasks = [...tasks].sort((a, b) => (a.due_date || 0) - (b.due_date || 0));
+    const nowSec = Date.now() / 1000;
+    setHTML('tasks-list', sortedTasks.length ? sortedTasks.map(t => `
+      <div class="task-item" style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${escapeHtml(t.title)}</strong><div class="task-meta">${fmtWhen(t.due_date)}${t.due_date && t.due_date < nowSec ? ' <span style="color:#f87171">overdue</span>' : ''} &bull; ${escapeHtml(t.category || 'general')} &bull; priority ${t.priority ?? '-'}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ok" onclick="completeTask('${t.id}')">Done</button>
+          <button class="btn btn-danger" onclick="deleteTask('${t.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('') : '<p class="empty-msg">No active tasks.</p>');
+
+    // Alarms are reminders with an alarm flag — same storage, own card.
+    const alarms = reminders.filter(r => r.alarm).sort((a, b) => (a.time || 0) - (b.time || 0));
+    setHTML('alarms-list', alarms.length ? alarms.map(a => `
+      <div class="task-item" style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${escapeHtml(a.title)}</strong><div class="task-meta">&#9201; rings ${fmtWhen(a.time)} &bull; ${fmtRemaining(a.time)}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ok" onclick="dismissReminder('${a.id}')">Stop</button>
+          <button class="btn btn-danger" onclick="deleteReminder('${a.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('') : '<p class="empty-msg">No alarm running.</p>');
+
+    const sortedReminders = reminders.filter(r => !r.alarm).sort((a, b) => (a.time || 0) - (b.time || 0));
+    setHTML('reminders-list', sortedReminders.length ? sortedReminders.map(r => `
+      <div class="task-item" style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${escapeHtml(r.title)}</strong><div class="task-meta">&#9200; ${fmtWhen(r.time)}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ok" onclick="dismissReminder('${r.id}')">Done</button>
+          <button class="btn btn-danger" onclick="deleteReminder('${r.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('') : '<p class="empty-msg">No active reminders.</p>');
+
+    const sortedEvents = [...events].sort((a, b) => (a.start_time || 0) - (b.start_time || 0));
+    setHTML('events-list', sortedEvents.length ? sortedEvents.map(e => `
+      <div class="task-item" style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${escapeHtml(e.title)}</strong><div class="task-meta">&#128197; ${fmtWhen(e.start_time)}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ok" onclick="dismissEvent('${e.id}')">Done</button>
+          <button class="btn btn-danger" onclick="deleteEvent('${e.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('') : '<p class="empty-msg">No upcoming events.</p>');
+
+    loadHistory();
+  } catch (e) {
+    setHTML('tasks-list', '<p class="empty-msg">Unable to load tasks. Is the pet running?</p>');
   }
 }
 
-function addTask() {
-  document.getElementById('todo-form').style.display = 'grid';
-  document.getElementById('todo-date').value = new Date().toISOString().split('T')[0];
+// Write only when the markup actually differs. Every list on this page is
+// re-rendered by the 4-second auto-refresh, and replacing innerHTML under the
+// cursor destroys the button mid-click — the click then lands on a detached
+// element and silently does nothing.
+function setHTML(id, html) {
+  const el = document.getElementById(id);
+  if (el && el.innerHTML !== html) el.innerHTML = html;
 }
 
-async function submitTask() {
-  const title = document.getElementById('todo-title').value;
-  const date = document.getElementById('todo-date').value;
-  const priority = parseInt(document.getElementById('todo-priority').value) || 3;
-  const category = document.getElementById('todo-category').value;
-  if (!title) return alert('Enter a task');
-  await fetch(API_INT + '/integrations/todo', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({title, due_date: new Date(date).getTime()/1000, priority, category})
-  });
-  document.getElementById('todo-form').style.display = 'none';
-  document.getElementById('todo-title').value = '';
+function fmtWhen(ts) {
+  return ts ? new Date(ts * 1000).toLocaleString() : 'not set';
+}
+
+function fmtRemaining(ts) {
+  if (!ts) return '';
+  const secs = Math.round(ts - Date.now() / 1000);
+  if (secs <= 0) return 'due now';
+  const h = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
+  return h ? `${h}h ${m}m left` : `${m || 1}m left`;
+}
+
+async function addAlarm() {
+  const hoursInput = document.getElementById('new-alarm-hours');
+  const minsInput = document.getElementById('new-alarm-minutes');
+  const titleInput = document.getElementById('new-alarm-title');
+  const hours = parseInt(hoursInput.value || '0', 10);
+  const minutes = parseInt(minsInput.value || '0', 10);
+  if (!hours && !minutes) return;
+  await fetch(API + '/api/alarms', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({hours, minutes, title: titleInput.value.trim()})});
+  hoursInput.value = ''; minsInput.value = ''; titleInput.value = '';
+  loadTasks();
+}
+
+// History is read-only on purpose: the only action is Delete, which really does
+// purge the record. Nothing here is ever auto-removed.
+async function loadHistory() {
+  try {
+    const res = await fetch(API + '/api/history');
+    const data = await res.json();
+    const rows = (items, kind, whenOf, delFn) => items.length ? items.map(i => `
+      <div class="task-item" style="display:flex;justify-content:space-between;align-items:center;opacity:.75">
+        <div><strong style="text-decoration:line-through;color:#7878a0">${escapeHtml(i.title)}</strong><div class="task-meta">${kind} &bull; ${fmtWhen(whenOf(i))}</div></div>
+        <button class="btn btn-danger" onclick="${delFn}('${i.id}')">Delete</button>
+      </div>
+    `).join('') : '<p class="empty-msg">Nothing yet.</p>';
+
+    const t = data.tasks || [], r = data.reminders || [], e = data.events || [];
+    document.getElementById('hist-task-count').textContent = t.length;
+    document.getElementById('hist-reminder-count').textContent = r.length;
+    document.getElementById('hist-event-count').textContent = e.length;
+    setHTML('hist-tasks-list', rows(t, 'completed', i => i.completed_at || i.due_date, 'deleteTask'));
+    setHTML('hist-reminders-list', rows(r, 'handled', i => i.dismissed_at || i.time, 'deleteReminder'));
+    setHTML('hist-events-list', rows(e, 'passed', i => i.dismissed_at || i.end_time || i.start_time, 'deleteEvent'));
+  } catch (e) {}
+}
+
+async function addTask() {
+  const input = document.getElementById('new-task-title');
+  const dateInput = document.getElementById('new-task-date');
+  const timeInput = document.getElementById('new-task-time');
+  const title = input.value.trim();
+  if (!title) return;
+  // Blank date/time means end of today — the server fills that in.
+  const body = {title};
+  if (dateInput.value) {
+    const ms = new Date(`${dateInput.value}T${timeInput.value || '23:59'}`).getTime();
+    if (!isNaN(ms)) body.due_date = Math.floor(ms / 1000);
+  }
+  await fetch(API + '/api/tasks', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  input.value = ''; dateInput.value = ''; timeInput.value = '';
   loadTasks();
 }
 
 async function completeTask(id) {
-  await fetch(API_INT + '/integrations/todo/' + id + '/complete', { method: 'POST' });
+  await fetch(`${API}/api/tasks/${id}/complete`, {method: 'POST'});
   loadTasks();
 }
 
-// ─── Health ───
-async function loadHealth() {
-  try {
-    const res = await fetch(API_INT + '/integrations/modules/health');
-    const data = await res.json();
-    document.getElementById('integration-health').innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
-        <div class="stat-card"><div class="label">💧 Water</div><div class="value" style="font-size:18px">${data.water_glasses||0}</div><div class="sub">glasses today</div></div>
-        <div class="stat-card"><div class="label">🧍 Stand</div><div class="value" style="font-size:18px">${data.stand_count||0}</div><div class="sub">breaks today</div></div>
-        <div class="stat-card"><div class="label">🏃 Exercise</div><div class="value" style="font-size:18px">${data.exercise_minutes||0}m</div><div class="sub">today</div></div>
-        <div class="stat-card"><div class="label">💤 Sleep</div><div class="value" style="font-size:18px">${data.sleep_hours||0}h</div><div class="sub">last night</div></div>
-      </div>
-    `;
-  } catch(e) {
-    document.getElementById('integration-health').innerHTML = '<p style="color:#7878a0;font-size:13px">Health coach ready — start tracking!</p>';
+async function deleteTask(id) {
+  await fetch(`${API}/api/tasks/${id}`, {method: 'DELETE'});
+  loadTasks();
+}
+
+function composeDateTime(dateStr, timeStr, fallbackMinutesFromNow) {
+  if (dateStr && timeStr) {
+    const ms = new Date(`${dateStr}T${timeStr}`).getTime();
+    if (!isNaN(ms)) return Math.floor(ms / 1000);
   }
+  return Math.floor(Date.now() / 1000) + fallbackMinutesFromNow * 60;
 }
 
-async function logWater() {
-  await fetch(API_INT + '/integrations/health/water?glasses=1', { method: 'POST' });
-  loadHealth();
+async function addReminder() {
+  const dateInput = document.getElementById('new-reminder-date');
+  const timeInput = document.getElementById('new-reminder-time');
+  const titleInput = document.getElementById('new-reminder-title');
+  const title = titleInput.value.trim();
+  if (!title) return;
+  const time = composeDateTime(dateInput.value, timeInput.value, 15);
+  await fetch(API + '/api/reminders', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({title, time})});
+  titleInput.value = ''; dateInput.value = ''; timeInput.value = '';
+  loadTasks();
 }
 
-async function logExercise() {
-  const min = prompt('Exercise minutes?', '15');
-  if (min) {
-    await fetch(API_INT + '/integrations/health/exercise?minutes=' + min, { method: 'POST' });
-    loadHealth();
-  }
+async function dismissReminder(id) {
+  await fetch(`${API}/api/reminders/${id}/dismiss`, {method: 'POST'});
+  loadTasks();
 }
 
-// ─── Social ───
-async function loadSocial() {
+async function deleteReminder(id) {
+  await fetch(`${API}/api/reminders/${id}`, {method: 'DELETE'});
+  loadTasks();
+}
+
+async function addEvent() {
+  const dateInput = document.getElementById('new-event-date');
+  const timeInput = document.getElementById('new-event-time');
+  const titleInput = document.getElementById('new-event-title');
+  const title = titleInput.value.trim();
+  if (!title) return;
+  const startTime = composeDateTime(dateInput.value, timeInput.value, 60);
+  await fetch(API + '/api/events', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({title, start_time: startTime})});
+  titleInput.value = ''; dateInput.value = ''; timeInput.value = '';
+  loadTasks();
+}
+
+async function dismissEvent(id) {
+  await fetch(`${API}/api/events/${id}/dismiss`, {method: 'POST'});
+  loadTasks();
+}
+
+async function deleteEvent(id) {
+  await fetch(`${API}/api/events/${id}`, {method: 'DELETE'});
+  loadTasks();
+}
+
+// ── Time & weather ──────────────────────────────────────────────────────────
+async function loadWorldConfig() {
   try {
-    const res = await fetch(API_INT + '/integrations/modules/social');
+    const res = await fetch(API + '/api/world-config');
     const data = await res.json();
-    const contacts = data.contacts || [];
-    const birthdays = (data.upcoming_birthdays || []).slice(0,5);
-    let html = '';
-    if (birthdays.length) {
-      html += '<div style="margin-bottom:8px"><strong>🎂 Upcoming Birthdays</strong></div>';
-      html += birthdays.map(b => `<div class="memory-entry"><div class="meta">${b.date} (in ${b.days_until} days)</div><div class="text">${b.contact}</div></div>`).join('');
+    const c = data.config || {};
+    document.getElementById('world-location-name').value = c.location_name || '';
+    document.getElementById('world-latitude').value = c.latitude ?? '';
+    document.getElementById('world-longitude').value = c.longitude ?? '';
+    document.getElementById('world-timezone').value = c.timezone || '';
+    document.getElementById('world-units').value = c.units || 'celsius';
+    document.getElementById('world-weather-url').value = c.weather_url || '';
+    document.getElementById('world-api-key').value = c.api_key || '';
+    showWorldStatus(data.now, data.timezone_label);
+  } catch (e) {}
+}
+
+async function showWorldStatus(now, tzLabel) {
+  let line = now ? `Pet's clock: ${now} (${tzLabel})` : '';
+  try {
+    const w = await (await fetch(API + '/api/weather')).json();
+    if (w && w.temperature !== undefined && w.temperature !== null) {
+      line += ` &bull; ${Math.round(w.temperature)}°${w.units} ${escapeHtml(w.description || '')} in ${escapeHtml(w.location || '')}`;
+      if (w.stale) line += ' (cached — last refresh failed)';
+    } else if (w && w.error) {
+      line += ` &bull; weather unavailable: ${escapeHtml(w.error)}`;
     }
-    if (contacts.length) {
-      html += '<div style="margin-top:12px;margin-bottom:8px"><strong>👥 Contacts</strong></div>';
-      html += contacts.slice(0,10).map(c =>
-        `<div class="memory-entry"><div class="meta">${c.relationship||'friend'}${c.last_contacted ? ' · contacted ' + Math.floor((Date.now()/1000 - c.last_contacted)/86400) + 'd ago' : ''}</div><div class="text">${c.name}</div></div>`
-      ).join('');
-    }
-    document.getElementById('integration-social').innerHTML = html || '<p style="color:#7878a0;font-size:13px">Add contacts so BLANKPET remembers birthdays!</p>';
-  } catch(e) {
-    document.getElementById('integration-social').innerHTML = '<p style="color:#7878a0;font-size:13px">Social module ready</p>';
+  } catch (e) {}
+  document.getElementById('world-status').innerHTML = line;
+}
+
+async function searchCity() {
+  const q = document.getElementById('world-city-search').value.trim();
+  if (!q) return;
+  const box = document.getElementById('world-city-results');
+  box.innerHTML = '<p class="empty-msg">Searching...</p>';
+  try {
+    const data = await (await fetch(`${API}/api/world/geocode?q=${encodeURIComponent(q)}`)).json();
+    const results = data.results || [];
+    box.innerHTML = results.length ? results.map(r => {
+      const label = [r.name, r.admin1, r.country].filter(Boolean).join(', ');
+      return `<div class="task-item" style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>${escapeHtml(label)}</strong><div class="task-meta">${r.latitude.toFixed(2)}, ${r.longitude.toFixed(2)} &bull; ${escapeHtml(r.timezone || '')}</div></div>
+        <button class="btn btn-ok" onclick="pickCity('${escapeHtml(label).replace(/'/g, '&#39;')}', ${r.latitude}, ${r.longitude}, '${escapeHtml(r.timezone || '')}')">Use</button>
+      </div>`;
+    }).join('') : '<p class="empty-msg">No match. You can type coordinates manually.</p>';
+  } catch (e) {
+    box.innerHTML = '<p class="empty-msg">Search failed — check the connection.</p>';
   }
 }
 
-function addContact() {
-  document.getElementById('contact-form').style.display = 'grid';
+function pickCity(name, lat, lon, tz) {
+  document.getElementById('world-location-name').value = name;
+  document.getElementById('world-latitude').value = lat;
+  document.getElementById('world-longitude').value = lon;
+  if (tz) document.getElementById('world-timezone').value = tz;
+  document.getElementById('world-city-results').innerHTML = '';
+  saveWorldConfig();
 }
 
-async function submitContact() {
-  const name = document.getElementById('con-name').value;
-  const relationship = document.getElementById('con-relationship').value;
-  const birthday = document.getElementById('con-birthday').value;
-  const notes = document.getElementById('con-notes').value;
-  if (!name) return alert('Enter a name');
-  await fetch(API_INT + '/integrations/social/contact', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({name, relationship, birthday, notes})
-  });
-  document.getElementById('contact-form').style.display = 'none';
-  document.getElementById('con-name').value = '';
-  loadSocial();
-}
-
-// ─── Finance ───
-async function loadFinance() {
+async function saveWorldConfig() {
+  const lat = parseFloat(document.getElementById('world-latitude').value);
+  const lon = parseFloat(document.getElementById('world-longitude').value);
+  const body = {
+    location_name: document.getElementById('world-location-name').value.trim(),
+    latitude: isNaN(lat) ? null : lat,
+    longitude: isNaN(lon) ? null : lon,
+    timezone: document.getElementById('world-timezone').value.trim(),
+    units: document.getElementById('world-units').value,
+    weather_url: document.getElementById('world-weather-url').value.trim(),
+    api_key: document.getElementById('world-api-key').value.trim(),
+  };
+  document.getElementById('world-status').textContent = 'Saving...';
   try {
-    const res = await fetch(API_INT + '/integrations/modules/finance');
+    const res = await fetch(API + '/api/world-config', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     const data = await res.json();
-    if (data.available) {
-      document.getElementById('integration-finance').innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
-          <div class="stat-card"><div class="label">💰 Net Worth</div><div class="value" style="font-size:16px">$${(data.net_worth||0).toLocaleString()}</div></div>
-          <div class="stat-card"><div class="label">📈 Income</div><div class="value" style="font-size:16px">$${(data.income_month||0).toLocaleString()}</div><div class="sub">this month</div></div>
-          <div class="stat-card"><div class="label">📉 Expenses</div><div class="value" style="font-size:16px">$${(data.expense_month||0).toLocaleString()}</div><div class="sub">this month</div></div>
-          <div class="stat-card"><div class="label">🎯 Savings Rate</div><div class="value" style="font-size:16px">${(data.savings_rate||0).toFixed(1)}%</div></div>
+    showWorldStatus(data.now, data.timezone_label);
+  } catch (e) {
+    document.getElementById('world-status').textContent = 'Save failed — is the pet running?';
+  }
+}
+
+async function loadCharacters() {
+  try {
+    const res = await fetch(API + '/api/characters/list');
+    const data = await res.json();
+    const chars = data.characters || [];
+    const html = chars.map(c => `
+      <div class="char-card ${c.active ? 'active-char' : ''}">
+        <div class="char-emoji">${c.emoji}</div>
+        <div class="char-name">${escapeHtml(c.name)}${c.active ? ' <span style="font-size:10px;color:#22c55e">● active</span>' : ''}</div>
+        <span class="char-badge ${c.has_sprite ? (c.enabled ? 'badge-on' : 'badge-off') : 'badge-nosprite'}"
+              title="${c.has_sprite ? '' : 'No sprite sheet in assets/pets, so the pet cannot draw this one'}">${c.has_sprite ? (c.enabled ? 'Enabled' : 'Disabled') : 'No artwork'}</span>
+        <div class="char-buttons">
+          <button class="btn btn-primary" ${c.has_sprite ? '' : 'disabled'}
+                  title="${c.has_sprite ? 'Make this the pet on screen' : 'Unavailable — this character has no sprite sheet, so the pet has no artwork to wear'}"
+                  onclick="switchCharacter('${c.key}')">Switch</button>
+          <button class="btn ${c.enabled ? 'btn-danger' : 'btn-ok'}" onclick="toggleCharacter('${c.key}')">${c.enabled ? 'Disable' : 'Enable'}</button>
+          <button class="btn btn-warn" onclick="renameCharacter('${c.key}', '${escapeHtml(c.name)}')">Edit</button>
+          <button class="btn btn-danger" onclick="deleteCharacter('${c.key}')">Delete</button>
         </div>
-      `;
-    } else {
-      document.getElementById('integration-finance').innerHTML = '<p style="color:#7878a0;font-size:13px">FinancialPET not connected. Set the URL in config to link your finances.</p>';
-    }
-  } catch(e) {
-    document.getElementById('integration-finance').innerHTML = '<p style="color:#7878a0;font-size:13px">Finance module ready — connect FinancialPET for live data.</p>';
+      </div>
+    `).join('');
+    // Only touch the DOM when something actually changed. This grid is re-rendered
+    // by the 4-second auto-refresh, and replacing innerHTML underneath the cursor
+    // destroyed the button being clicked — which is why Switch/Enable sometimes
+    // did nothing at all.
+    const grid = document.getElementById('characters-grid');
+    if (grid.innerHTML !== html) grid.innerHTML = html;
+    loadCharacterMode(chars);
+  } catch (e) {
+    document.getElementById('characters-grid').innerHTML = '<p class="empty-msg">Unable to load characters</p>';
   }
 }
 
-// ─── News ───
-async function loadNews() {
+// Auto-rotate vs pinned. Lives on /api/characters/enabled because the pet polls
+// that endpoint every 3 seconds, so switching mode takes effect straight away.
+async function loadCharacterMode(chars) {
   try {
-    const res = await fetch(API_INT + '/integrations/modules/news');
-    const data = await res.json();
-    let html = '';
-    if (data.headlines?.length) {
-      html += '<div style="margin-bottom:8px"><strong>📰 Headlines</strong></div>';
-      html += data.headlines.slice(0,5).map(h => `<div class="memory-entry"><div class="text">${h}</div></div>`).join('');
-    }
-    if (data.scores?.length) {
-      html += '<div style="margin-top:12px;margin-bottom:8px"><strong>🏆 Sports Scores</strong></div>';
-      html += data.scores.slice(0,5).map(s => `<div class="memory-entry"><div class="text">${s}</div></div>`).join('');
-    }
-    document.getElementById('integration-news').innerHTML = html || '<p style="color:#7878a0;font-size:13px">News module ready. Configure your teams in settings.</p>';
-  } catch(e) {
-    document.getElementById('integration-news').innerHTML = '<p style="color:#7878a0;font-size:13px">News module ready</p>';
-  }
+    const data = await (await fetch(API + '/api/characters/enabled')).json();
+    const auto = data.auto_cycle !== false;
+    document.getElementById('char-mode-auto').checked = auto;
+    document.getElementById('char-mode-fixed').checked = !auto;
+    const activeChar = (chars || []).find(c => c.active);
+    const activeName = activeChar ? activeChar.name : (data.active || 'none');
+    const enabledCount = (data.enabled || []).length;
+    document.getElementById('char-mode-status').textContent = auto
+      ? `Rotating between ${enabledCount} enabled character${enabledCount === 1 ? '' : 's'}. Currently showing ${activeName}.`
+      : `Pinned to ${activeName}. It won't change on its own.`;
+  } catch (e) {}
 }
 
-// ─── Briefing ───
-async function getBriefing(moment) {
-  document.getElementById('integration-briefing').textContent = 'Generating your ' + moment + ' briefing...';
+async function saveCharacterMode() {
+  const auto = document.getElementById('char-mode-auto').checked;
+  document.getElementById('char-mode-status').textContent = 'Saving...';
   try {
-    const res = await fetch(API_INT + '/integrations/briefing/' + moment);
-    const data = await res.json();
-    document.getElementById('integration-briefing').textContent = data.briefing || 'No briefing available.';
-  } catch(e) {
-    document.getElementById('integration-briefing').textContent = 'Failed to generate briefing. Is an AI provider configured?';
+    await fetch(API + '/api/characters/auto-cycle', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({enabled: auto})});
+    loadCharacters();
+  } catch (e) {
+    document.getElementById('char-mode-status').textContent = 'Save failed — is the pet running?';
   }
 }
 
-// ─── INIT ───
+async function switchCharacter(key) {
+  const res = await fetch(`${API}/api/characters/${key}/switch`, {method: 'POST'});
+  const data = await res.json();
+  if (!data.success) alert(data.error || 'Failed to switch character');
+  loadCharacters();
+}
+
+async function toggleCharacter(key) {
+  await fetch(`${API}/api/characters/${key}/toggle`, {method: 'POST'});
+  loadCharacters();
+}
+
+async function renameCharacter(key, current) {
+  const name = prompt('Rename character:', current);
+  if (!name || name === current) return;
+  await fetch(`${API}/api/characters/${key}/rename`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name})});
+  loadCharacters();
+}
+
+async function deleteCharacter(key) {
+  if (!confirm('Remove this character from the list? (sprite files are kept, this only hides it)')) return;
+  await fetch(`${API}/api/characters/${key}/delete`, {method: 'POST'});
+  loadCharacters();
+}
+
+async function loadMemory() {
+  try {
+    const res = await fetch(API + '/api/memory');
+    const data = await res.json();
+    const profile = data.profile || {};
+    document.getElementById('memory-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num">${data.total_interactions || 0}</div><div class="stat-label">Interactions</div></div>
+      <div class="stat-card"><div class="stat-num">${profile.favorite_character || '?'}</div><div class="stat-label">Favorite Pet</div></div>
+      <div class="stat-card"><div class="stat-num">${(profile.favorite_care || []).length}</div><div class="stat-label">Care Types</div></div>
+    `;
+    const insights = data.insights || [];
+    document.getElementById('memory-facts').innerHTML = insights.length ?
+      insights.map(i => `<div class="insight">&#129504; ${escapeHtml(i)}</div>`).join('') :
+      '<p class="empty-msg">Start interacting with your pet to see insights!</p>';
+  } catch (e) {
+    document.getElementById('memory-stats').innerHTML = '<p class="empty-msg">Unable to load memory</p>';
+  }
+}
+
+// Initial load + light auto-refresh for whichever tab is open
+// (integrations is excluded — it's an editable settings form, refreshing it would wipe user input)
 loadDashboard();
+setInterval(() => {
+  const active = document.querySelector('.nav-btn.active');
+  // Skip tabs that contain forms — a refresh would wipe test results mid-edit.
+  const noRefresh = ['integrations', 'providers'];
+  if (active && !noRefresh.includes(active.dataset.tab)) loadTab(active.dataset.tab);
+}, 4000);
 </script>
 </body>
 </html>

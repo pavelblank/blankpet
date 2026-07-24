@@ -42,3 +42,11 @@ rich>=13.7.0
 click>=8.1.7
 orjson>=3.9.10
 pywebview>=5.0
+
+# Voice input (mic -> text, free Google Web Speech API, no key required)
+pyaudio>=0.2.14
+SpeechRecognition>=3.17.0
+
+# Named time zones for zoneinfo. Windows ships no system tz database, so
+# ZoneInfo("Australia/Melbourne") raises without this.
+tzdata>=2024.1

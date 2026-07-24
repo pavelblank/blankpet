@@ -16,5 +16,9 @@
     "hat": "crown",
     "bow": "red",
     "glasses": true
+  },
+  "voice": {
+    "preset": "cute",
+    "enabled": true
   }
 }

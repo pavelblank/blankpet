@@ -62,7 +62,7 @@
     "min_confidence": 0.5
   },
   "persona": {
-    "active": "default",
+    "active": "blanky",
     "auto_switch": false,
     "switch_keywords": true
   },

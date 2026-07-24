@@ -14,18 +14,10 @@ from sprite_renderer import get_sprite_manager
 
 logger = logging.getLogger("blankpet.pet_sprites")
 
-# Animation frame counts (rows 0-8 of sprite sheet)
-# These match the valid frame counts, skipping blank frames at the end
+# Animation frame counts - ALL sprites use same CoPet 8x9 grid format with identical blank frame patterns
+# All sprites have same blank frames: row 0 frames 6-7, row 2 frames 6-8, rows 3-8 frames 6-7
 ANIMATION_FRAME_COUNTS = {
-    "idle": 6,        # Row 0: 6 valid frames (frames 7-8 are blank)
-    "walk": 8,        # Row 1: All 8 frames valid
-    "jump": 5,        # Row 2: 5 valid frames (frames 6-8 are blank)
-    "dance": 6,       # Row 3: 6 valid frames (frames 7-8 are blank)
-    "play": 6,        # Row 4: 6 valid frames (frames 7-8 are blank)
-    "sleep": 6,       # Row 5: 6 valid frames (frames 7-8 are blank)
-    "eat": 6,         # Row 6: 6 valid frames (frames 7-8 are blank)
-    "sad": 6,         # Row 7: 6 valid frames (frames 7-8 are blank)
-    "work": 6,        # Row 8: 6 valid frames (frames 7-8 are blank)
+    "default": {"idle": 6, "walk": 8, "jump": 5, "dance": 6, "play": 6, "sleep": 6, "eat": 6, "sad": 6, "work": 6},
 }
 
 class PetSpriteHandler:
@@ -56,10 +48,19 @@ class PetSpriteHandler:
             frame_num: Current frame number
         """
         try:
-            # Switch character if needed
+            # Switch character if needed. Only remember the new name if the
+            # manager actually HAS that sheet: set_character() returns False for
+            # an unknown character, and the old code recorded the name anyway.
+            # The manager kept drawing the previous character while this thought
+            # it had switched, so the pet reported "Switched to X!" and carried on
+            # showing the old sprite — and never retried, because the guard below
+            # then saw last_character == character.
             if self.last_character != character:
-                self.sprite_manager.set_character(character)
-                self.last_character = character
+                if self.sprite_manager.set_character(character):
+                    self.last_character = character
+                    self.cached_photo = None  # Clear photo cache on character switch
+                else:
+                    return False  # let the caller fall back and log it
 
             sprite = self.sprite_manager.get_current_sprite()
             if not sprite or not sprite.spritesheet:
@@ -90,10 +91,15 @@ class PetSpriteHandler:
 
             row = animation_map.get(animation_state, 0)
 
-            # Get frame using animation-specific valid frame count
-            # This prevents blank frames from being displayed
-            valid_frame_count = ANIMATION_FRAME_COUNTS.get(animation_state, 6)
+            # Get frame using animation frame count (all sprites same CoPet format)
+            char_frames = ANIMATION_FRAME_COUNTS.get("default", {})
+            valid_frame_count = char_frames.get(animation_state, 6)
             frame = frame_num % valid_frame_count
+            # Frame tracing is DEBUG, not INFO: at INFO this single line was ~90% of
+            # blankpet.log and grew it by megabytes a day on a 24/7 pet. The frame
+            # maths it prints is unchanged — only the log level moved.
+            if frame_num % 20 == 0 and logger.isEnabledFor(logging.DEBUG):
+                logger.debug(f"[FRAME] char={character}, state={animation_state}, frame_num={frame_num}, valid_count={valid_frame_count}, calculated_frame={frame}")
 
             img = sprite.get_frame(row, frame)
 

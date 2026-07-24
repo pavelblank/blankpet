@@ -30,6 +30,22 @@ CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 PROVIDERS_FILE = CONFIG_DIR / "providers.json"
 
 
+def _ollama_client(base_url: str = ""):
+    """Ollama client bound to the configured address.
+
+    Module-level ollama.chat() reads OLLAMA_HOST from the environment. That
+    variable is commonly set to 0.0.0.0 to make the Ollama *server* listen on
+    every interface — but the client then tries to CONNECT to 0.0.0.0, which is
+    not a routable destination, and every call died with "Failed to connect to
+    Ollama" while the server was running perfectly well on 127.0.0.1. Passing the
+    host explicitly also means the base_url in providers.json finally matters.
+    """
+    host = (base_url or "").strip() or "http://127.0.0.1:11434"
+    if host in ("http://0.0.0.0:11434", "0.0.0.0", "http://0.0.0.0"):
+        host = "http://127.0.0.1:11434"
+    return ollama.Client(host=host)
+
+
 @dataclass
 class ProviderStatus:
     """Runtime status of a single provider."""
@@ -185,6 +201,10 @@ class ProviderManager:
                 continue
 
             try:
+                # Remember who actually served the request, so `current` (which
+                # the admin page and /api/smart-answer report) names the provider
+                # that answered rather than whichever one happens to be first.
+                self._current_index = idx
                 if provider.type == "ollama":
                     return await self._chat_ollama(config, messages, stream)
                 elif provider.type == "openai":
@@ -206,10 +226,27 @@ class ProviderManager:
         if HAS_OLLAMA:
             try:
                 logger.warning("All providers failed, attempting Ollama direct fallback")
-                fallback_models = ["qwen2.5:7b", "qwen2.5:3b", "llama3.2:3b", "gemma3:4b"]
+                # Read the list from providers.json rather than hardcoding it.
+                # The hardcoded names had drifted from what Ollama actually has
+                # installed, so this "last resort" could never succeed — every
+                # model in the list 404'd and the chat failed with a misleading
+                # "No local models available".
+                fallback_models = []
+                ollama_base_url = ""
+                try:
+                    data = json.loads(PROVIDERS_FILE.read_text(encoding="utf-8"))
+                    for p in data.get("providers", []):
+                        if p.get("type") == "ollama":
+                            fallback_models = p.get("fallback_models") or [p.get("model")]
+                            ollama_base_url = p.get("base_url", "")
+                            break
+                except Exception:
+                    pass
+                fallback_models = [m for m in fallback_models if m] or ["llama3.2:3b"]
+                client = _ollama_client(ollama_base_url)
                 for model in fallback_models:
                     try:
-                        response = ollama.chat(model=model, messages=messages)
+                        response = client.chat(model=model, messages=messages)
                         return response.message.content
                     except Exception:
                         continue
@@ -349,20 +386,21 @@ class ProviderManager:
         if not HAS_OLLAMA:
             raise RuntimeError("Ollama package not installed. Install with: pip install ollama")
 
-        model = config.get("model", "qwen2.5:7b")
+        model = config.get("model", "llama3.2:3b")
+        client = _ollama_client(config.get("base_url"))
 
         try:
-            response = ollama.chat(model=model, messages=messages)
+            response = client.chat(model=model, messages=messages)
             return response.message.content
-        except Exception as e:
+        except Exception:
             # Try fallback models
-            fallback_models = config.get("fallback_models", ["qwen2.5:3b", "llama3.2:3b", "gemma3:4b"])
+            fallback_models = config.get("fallback_models", ["llama3.2:3b"])
             for fb_model in fallback_models:
                 if fb_model == model:
                     continue
                 try:
                     logger.info(f"Trying fallback Ollama model: {fb_model}")
-                    response = ollama.chat(model=fb_model, messages=messages)
+                    response = client.chat(model=fb_model, messages=messages)
                     return response.message.content
                 except Exception:
                     continue

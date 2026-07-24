@@ -39,6 +39,11 @@ class PersonaEngine:
                 logger.error(f"Failed to load persona {yaml_file.name}: {e}")
         if not self._personas:
             self._personas["default"] = self._create_default_persona()
+        # If active_persona was never set to a real persona, use the first loaded one
+        if self._active_persona == "default" and self._personas:
+            first_key = next(iter(self._personas))
+            if first_key != "default":
+                self._active_persona = first_key
 
     def _create_default_persona(self) -> dict:
         return {
@@ -189,7 +194,7 @@ class PersonaEngine:
         except Exception:
             pass
         if self._active_persona == key:
-            self._active_persona = "default"
+            self._active_persona = next(iter(self._personas)) if self._personas else "default"
         logger.info(f"Removed persona: {persona_name}")
         return True
 

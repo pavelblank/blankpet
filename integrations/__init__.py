@@ -193,6 +193,22 @@ class TodoModule:
         return [t for t in self._tasks if not t.get("completed")][:limit]
 
     async def add_task(self, title, due_date=0, priority=3, category="general", notes=""):
+        # Re-read from disk first: the desktop pet writes this same file, so the
+        # in-memory copy loaded at startup is almost always stale. Saving it blindly
+        # would wipe anything the pet added since.
+        self._tasks = self._load()
+
+        # Duplicate guard. This endpoint used to be called in a loop with the pet's
+        # whole task list on every save, which appended the same titles over and over
+        # until storage/tasks.json held 2929 copies of one task. Even though that
+        # caller is gone, never let an identical open task be added twice.
+        title_key = (title or "").strip().lower()
+        if not title_key:
+            return None
+        for t in self._tasks:
+            if not t.get("completed") and (t.get("title") or "").strip().lower() == title_key:
+                return t.get("id")
+
         tid = f"task-{int(time.time()*1000)}"
         self._tasks.append({
             "id": tid, "title": title, "due_date": due_date,
@@ -203,6 +219,7 @@ class TodoModule:
         return tid
 
     async def complete_task(self, task_id):
+        self._tasks = self._load()  # pet may have changed the file since startup
         for t in self._tasks:
             if t.get("id") == task_id:
                 t["completed"] = True
