@@ -1,10 +1,63 @@
-# 🐾 BLANKPET
+<div align="center">
+
+# BLANKPET <sub>V3.0.0</sub>
 
 **A desktop pet that actually looks after you.**
 
-BLANKPET is a floating, animated companion that lives on your screen. It walks around, reacts when you click it, gets visibly sad if you ignore it — and quietly runs a task manager, alarm clock, weather station and health-nudge system behind its cute face.
+Walks your screen · Chases your tasks · Rings your alarms · Reads the weather · Sulks when ignored · Runs fully offline
 
-It runs entirely on your machine. No account, no cloud, no API key required.
+[![Version](https://img.shields.io/badge/version-V3.0.0-6c63ff?style=for-the-badge)](CHANGELOG.md)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green?style=for-the-badge)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/pavelblank/blankpet?style=for-the-badge&logo=github)](https://github.com/pavelblank/blankpet/stargazers)
+[![Self-hosted](https://img.shields.io/badge/self--hosted-local--first-orange?style=for-the-badge)](#-quick-start)
+[![No API Key](https://img.shields.io/badge/API%20key-not%20required-success?style=for-the-badge)](#-configure-ai-optional)
+[![AI-Native](https://img.shields.io/badge/built--with-Claude%20Code-ff4d6d?style=for-the-badge)](#-built-with-ai)
+
+[Features](#-why-blankpet) · [Do I need an API key?](#-do-i-need-an-api-key--no) · [Setup Guide](SETUP.md) · [Quick Start](#-quick-start) · [User Manual](#-user-manual) · [Changelog](CHANGELOG.md) · [Security](#-security)
+
+</div>
+
+---
+
+> **All local. All offline-capable. Your tasks, your machine, no account.**
+
+BLANKPET is a floating, animated companion that lives on your desktop. It walks around, reacts when you click it, and gets visibly upset if you ignore it — while quietly running a task manager, alarm clock, weather station and health-nudge system behind its cute face.
+
+---
+
+## 🔑 Do I need an API key? — No.
+
+Short answer: **install it, run it, everything works.** You will never be asked for a key.
+
+There is an **AI Providers** page in the admin panel, and that confuses people, so here is exactly what it is and is not for:
+
+| | Works with **no key, no account, offline** | Needs a provider configured |
+|---|---|---|
+| **Tasks · reminders · events · alarms** | ✅ | — |
+| **Follow-up prompts & history** | ✅ | — |
+| **Health nudges** | ✅ | — |
+| **Moods, animations, sounds, voice** | ✅ | — |
+| **1,215 built-in responses** | ✅ | — |
+| **Chat: time, date, weather, jokes, "how are you", adding tasks by voice or text** | ✅ | — |
+| **Chat: open-ended questions** — *"why is the sky blue"*, *"what should I name my bike"* | replies with a friendly generic line | replies with a real answer |
+
+So the **only** thing a provider adds is better answers to questions the built-in pools don't cover. Everything else — every feature this pet exists for — runs without one.
+
+**Three ways to handle that, all valid:**
+
+1. **Do nothing.** Chat still answers the useful stuff instantly. Open-ended questions get a generic-but-friendly reply. This is the default and needs no setup.
+2. **Install [Ollama](https://ollama.com)** — free, local, still no account and no key, nothing leaves your machine. This is the recommended option if you want real conversation.
+3. **Add a hosted key** (OpenAI, Gemini, Claude, OpenRouter) if you want stronger answers and don't mind those messages going to that provider.
+
+> ⚠️ **Privacy note:** with option 3, questions the local pools don't answer are sent to that provider. Options 1 and 2 send nothing anywhere. The weather lookup is the only other outbound call, and it transmits coordinates only — no personal data, no key.
+
+The keyword layer always runs **first** regardless. Even with a provider configured, *"what time is it"* is answered locally in ~20 ms and never costs a request.
+
+---
+
+Nothing is uploaded anywhere. There is no account and no telemetry.
 
 ```
         ╭─────────────────╮
@@ -18,129 +71,88 @@ It runs entirely on your machine. No account, no cloud, no API key required.
 
 ---
 
-## Table of contents
+## ✨ Why BLANKPET?
 
-- [What it does](#what-it-does)
-- [Screens & surfaces](#screens--surfaces)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [First run](#first-run)
-- [User manual](#user-manual)
-- [Admin panel](#admin-panel)
-- [Optional: AI chat](#optional-ai-chat)
-- [Optional: Google Calendar](#optional-google-calendar)
-- [Configuration files](#configuration-files)
-- [Adding your own content](#adding-your-own-content)
-- [Troubleshooting](#troubleshooting)
-- [Architecture](#architecture)
-
----
-
-## What it does
-
-| | Feature | Detail |
-|---|---|---|
-| 🎭 | **24 animated characters** | CoPet-style pixel sprites — cats, dragons, pandas, a mecha. Rotates every few minutes, or pin one and keep it. |
-| 📝 | **Tasks that follow up** | Nudges you 15 minutes before a task is due, then asks **Done / Not yet**. "Not yet" goes quiet for an hour and asks again — and keeps returning on later days until it's genuinely finished. |
-| 🗂 | **History, kept forever** | Finished items leave the pet and land in the admin history list. Nothing is auto-deleted; Delete there is a real purge. |
-| ⏰ | **Reminders & events** | Two alerts each — 15 minutes before, then on time. Events archive themselves once they're over. |
-| ⏱ | **Alarms** | Countdown timers in hours/minutes. "+10 min" snoozes, and the pet gets progressively cheekier every time you push it back. |
-| 🌤 | **Live weather & time** | Ask "what's the weather" or "what time is it". Free Open-Meteo — no account, no key. Refreshes every 10 minutes; a reading older than 30 minutes is never presented as current. |
-| 🕐 | **Hourly chime** | Announces the hour, and volunteers the weather now and then. |
-| 💧 | **Health nudges** | Water, stretch, break and sleep reminders on your own intervals. "Later" is a snooze, never a dismissal — and the commentary escalates the more you skip. |
-| 😢 | **Real feelings** | Ignore it 30 minutes and it gets sad. An hour, angry. Two hours, it cries. Any click resets it. |
-| 😴 | **Do not disturb** | "Make Sleep" parks the pet and silences everything except alarms you set yourself. |
-| 💬 | **1,200+ responses** | Cat facts, science, space, world records, AI history, sport, tech, jokes, moods — served through a no-repeat rotation, so lines don't come round again for days. |
-| 🔊 | **Sound & voice** | Sound effects, optional text-to-speech, and voice input from your mic. |
-| 🤖 | **Optional AI** | Keyword answers stay instant and free; only questions nothing matches are sent to an AI provider (local Ollama, OpenAI, Anthropic, Gemini, OpenRouter…). |
+- 📝 **Tasks that chase you back** — the pet nudges 15 minutes before a deadline, then asks **Done / Not yet**. "Not yet" goes quiet for an hour and asks again, and keeps returning on later days until the task is genuinely finished. Ignoring the prompt counts as "Not yet" after 30 seconds, so it never wedges your screen.
+- 🗂 **History kept forever** — finishing something never deletes it. Completed tasks, dismissed reminders and past events archive into an admin-only history list; a Delete there is the only real purge.
+- ⏱ **Alarms with attitude** — countdown timers in hours/minutes. Hit "+10 min" repeatedly and the pet escalates: *"Third time! Your '10 more minutes' is a lie."* Alarms are prioritised above everything else and ring even in do-not-disturb.
+- 🌤 **Live weather & clock** — free Open-Meteo, **no account, no key**. City search, time zone and °C/°F in the admin panel. Refreshes every 10 minutes; a reading older than 30 minutes is never presented as current, and never volunteered unprompted.
+- 😢 **A pet with real feelings** — ignore it for 30 minutes and it gets sad; an hour, angry; two hours, it cries — with matching sprite pose and sound, re-expressing every 10 minutes until you notice. Any click, chat or care action resets it instantly.
+- 💧 **Health nudges that don't give up** — water, stretch, break and sleep reminders on your own intervals. **"Later" is a snooze, never a dismissal**, and the commentary escalates the more you skip: *"I'm a PET. Nagging is my whole job!"*
+- 😴 **Do not disturb** — "Make Sleep" parks the pet, silences all chatter and prompts, and shows the occasional `💤 zzz…`. Only alarms you set yourself get through. Nothing is lost; held items surface when you wake it.
+- 🎭 **24 animated characters** — CoPet-format pixel sprites with 9 animation rows each (idle · walk · jump · dance · play · sleep · eat · sad · work). Auto-rotate every few minutes, or pin one and keep it. Rename any of them from the admin panel and the pet picks it up within 3 seconds.
+- 💬 **1,215 responses across 44 categories** — cat facts, science, space, world records, AI history, sport, tech, jokes, wisdom and seven mood pools, served through a **no-repeat rotation** that survives restarts. Measured: 400 consecutive messages produced 384 unique lines.
+- 🧩 **Droppable content packs** — add a JSON file to `content_packs/` and the pet's vocabulary grows with no restart and no code change.
+- 🤖 **Hybrid AI chat** — keyword answers stay instant (~20 ms) and free; only questions nothing matches are sent to an AI provider. Falls back to a canned reply on timeout, so the pet always says something.
+- 🔀 **Multi-provider failover** — OpenAI · Anthropic · Google Gemini · OpenRouter · Ollama, tried in priority order with health checks. Add, edit, delete and **live-test** providers from the admin panel.
+- 🔊 **Sound & voice** — 11 sound effects on a dedicated mixer channel, optional text-to-speech, and free voice input from your mic (Google Web Speech, no key).
+- 🗓 **Google Calendar (optional)** — read-only OAuth sync into the same event list the pet reads. No password is ever stored.
+- 🩺 **Built for 24/7** — rotating logs capped at 5 MB × 3, rate-limited render diagnostics, every network call off the UI thread, and a single-instance lock.
+- 🤖 **100% AI-built** — designed and developed entirely with [Claude Code](https://claude.com/claude-code); no manual coding.
 
 ---
 
-## Screens & surfaces
+## 📋 Prerequisites
 
-BLANKPET has three faces:
-
-1. **The pet** — a borderless, transparent, always-on-top window. Left-click for the menu, drag to move.
-2. **The admin panel** — `http://127.0.0.1:8010/admin`, opens automatically at startup.
-3. **The API** — FastAPI on port `8010`, ~70 routes. Anything the panel does, you can do with `curl`.
-
----
-
-## Requirements
-
-- **Windows 10/11** (the floating window uses Windows transparency; everything else is cross-platform)
-- **Python 3.11+**
-- ~2 GB disk for dependencies (ChromaDB and sentence-transformers are the bulk)
-- Optional: [Ollama](https://ollama.com) for local AI chat
-- Optional: a microphone for voice input
+| Requirement | Minimum |
+|---|---|
+| **Python** | 3.11+ (tested on 3.11.9) |
+| **OS** | Windows 10/11 (transparency + always-on-top); core API runs anywhere |
+| **Disk space** | ~2 GB for dependencies (ChromaDB + sentence-transformers dominate) |
+| **RAM** | ~400 MB resident |
+| **Ollama** (optional) | [ollama.com](https://ollama.com) — `ollama pull llama3.2:3b` |
+| **Microphone** (optional) | Only for voice input |
 
 ---
 
-## Installation
+## 🚀 Quick Start
 
-```bash
-git clone https://github.com/YOUR_USERNAME/blankpet.git
-cd blankpet
+**For detailed walkthroughs, auto-start setup and troubleshooting, see the full [Setup Guide](SETUP.md).**
 
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS / Linux
+### Install (one time)
 
-pip install -r requirements.txt
-```
+| Step | What to do |
+|---|---|
+| **1. Get Python 3.11+** | Download from [python.org](https://www.python.org/downloads/). ⚠️ **Windows:** tick "Add Python to PATH" in the installer. |
+| **2. Get BLANKPET** | Download ZIP from the green `<> Code` button above, OR run `git clone https://github.com/pavelblank/blankpet.git` |
+| **3. Create the environment** | `python -m venv venv` then `venv\Scripts\activate` |
+| **4. Install dependencies** | `pip install -r requirements.txt` |
 
-That's it — no keys, no accounts, no configuration needed to start.
+### Run (every time)
 
-> **If `pyaudio` fails to build on Windows**, install a prebuilt wheel with
-> `pip install pipwin && pipwin install pyaudio`, or just remove it from `requirements.txt`.
-> Voice *input* stops working; nothing else is affected.
+| Platform | How to start |
+|---|---|
+| **🪟 Windows** | Double-click `start.bat` — the pet appears and the admin panel opens automatically |
+| **⌨️ Any platform** | `venv\Scripts\python.exe pet.py` |
 
----
+The admin panel is at **<http://127.0.0.1:8010/admin>**.
 
-## First run
-
-```bash
-start.bat
-```
-
-or directly:
-
-```bash
-venv\Scripts\python.exe pet.py
-```
-
-Three things happen:
-
-1. 20 sprite sheets load and a random character appears, bottom-right.
-2. The API server starts on `127.0.0.1:8010`.
-3. Your browser opens the admin panel.
+> 💡 On first run the pet creates `storage/` for your tasks, settings and history. **Nothing leaves your machine.** Only one copy runs at a time — starting a second instance shuts the first down cleanly.
 
 **To stop:** left-click the pet → **Stop Pet**.
 
-> Only one copy runs at a time — starting a second instance shuts the first down cleanly.
+### Configure AI (optional — skip this and everything still works)
+
+Chat already answers time, date, weather, jokes, greetings and task commands with **no key and no network**. A provider is only for open-ended questions the built-in pools don't cover — see [Do I need an API key?](#-do-i-need-an-api-key--no).
+
+| Engine | Free? | Get it from |
+|---|---|---|
+| **Ollama** (local) | ✅ fully | [ollama.com](https://ollama.com) |
+| **Google Gemini** | ✅ tier | [aistudio.google.com](https://aistudio.google.com/app/apikey) |
+| **OpenRouter** (free models) | ✅ tier | [openrouter.ai](https://openrouter.ai) |
+| **OpenAI** | 💳 | [platform.openai.com](https://platform.openai.com) |
+| **Anthropic Claude** | 💳 | [console.anthropic.com](https://console.anthropic.com) |
+
+Admin → **AI Providers** → fill the form → hit **Test**. Keys are masked in the UI and never returned in full by the API.
 
 ---
 
-## User manual
+## 🔥 Features in Detail
 
-### The pet menu
+<details>
+<summary><b>📝 Task Follow-Up Lifecycle</b></summary>
 
-**Left-click** for the menu, **drag** to reposition. The pet wanders on its own and always stays clear of the taskbar.
-
-| Menu | Contents |
-|---|---|
-| **Chat with me…** | A small input box; answers appear in the speech bubble. |
-| **Greet!** | Say hello. |
-| **Tasks & Reminders** | Add Task / Set Reminder / Add Event / Set Alarm, plus the Show lists. |
-| **Care** | Make Sleep, Cuddle, Tickle, Treat, Nap, Party, Sing, Hug. |
-| **Persona** | Switch character — only ones with artwork that are enabled appear. |
-| **Mute / Unmute** | Silences sound effects and voice. |
-| **Open Admin** | Opens the panel in your browser. |
-| **Stop Pet** | Quits. |
-
-### Tasks, reminders and events
-
-Add via the pet menu, or the admin **Tasks** tab where you can also set a date and time. Every task carries a due date — leave it blank and it defaults to 23:59 today.
+Every task carries a due date — leave it blank and it defaults to 23:59 today, because a task with no deadline can never be followed up on.
 
 ```
 15 min before  →  "⏰ 'Report' is due in 15 minutes!"        (bubble)
@@ -153,143 +165,70 @@ at due time    →  "📝 'Report' is due — did you finish it?"  (Done / Not y
                               (and again on following days)
 ```
 
-Ignoring the prompt counts as "Not yet" after 30 seconds, so it never wedges your screen.
+**Reminders and events** get two alerts each — 15 minutes before, then on time. The second carries the buttons. Events archive themselves once their end time passes; there is nothing to tick off.
 
-**Reminders and events** get two alerts — 15 minutes before, then on time. The second carries the buttons. Events archive themselves once their end time passes.
+Nothing is ever deleted implicitly. Records stay in the same file with a done flag plus a timestamp, and the pet simply stops showing them.
 
-### Alarms
+</details>
 
-Pet menu → *Tasks & Reminders* → *Set Alarm*. Three boxes: **hours**, **minutes**, optional label.
+<details>
+<summary><b>⏱ Alarms</b></summary>
 
-When it fires you get **✅ Stop** or **⏳ +10 min**. Keep snoozing and the pet starts commenting:
+Three inputs — **hours**, **minutes**, optional label — on both the pet and the admin panel, so there is nothing to mistype.
 
-> *Time's up AGAIN! That's 25m + 10.*
-> *Third time! Your "10 more minutes" is a lie.*
-> *😹 6 snoozes. At this point it's a lifestyle.*
+When it fires: **✅ Stop** or **⏳ +10 min**. The snooze counter drives the wording:
 
-Alarms are prioritised above everything else and ring even in do-not-disturb — you set them deliberately, so the pet respects that.
-
-### Chatting
-
-Click **Chat with me…** and type. Answers come from local pools instantly (typically under 30 ms):
-
-- *"what time is it"* · *"what's the date"*
-- *"what's the weather"* · *"how hot is it"* · *"is it raining"*
-- *"tell me a joke"* · *"how are you"* · *"what can you do"*
-- *"add task buy milk"* · *"remind me to call mum"*
-
-With [AI configured](#optional-ai-chat), anything the pools don't cover goes to your provider instead of a generic reply. A `🤔 …` bubble appears while it thinks.
-
-### Moods and the attention ladder
-
-The pet has real state — mood, energy, hunger and affection all decay over time — and it shows: sprite pose, sounds and lines all follow how it feels.
-
-If you don't interact at all:
-
-| Ignored for | The pet |
+| Snoozes | The pet says |
 |---|---|
-| **30 minutes** | Gets quietly sad — *"Half an hour and not one click. I noticed."* |
-| **1 hour** | Gets annoyed — *"An HOUR. A full hour! Not one click!"* |
-| **2 hours** | Cries — *"TWO HOURS. I thought you'd forgotten me."* |
+| 0 | ⏰ TIME'S UP! 25m gone. |
+| 1 | ⏰ Time's up AGAIN! That's 25m + 10. |
+| 2 | 😤 Third time! Your "10 more minutes" is a lie. |
+| 3–4 | 🙄 Round 5. I'm keeping count, you know. |
+| 5+ | 😹 6 snoozes. At this point it's a lifestyle. |
 
-It keeps seeking attention every 10 minutes at its current stage rather than sulking once and going quiet. **Any** click, chat message or care action resets it instantly.
+Alarms sort ahead of every other due item, so a permanently-overdue task can never starve them, and they ring even in do-not-disturb mode.
 
-Thresholds live in `NEGLECT_STAGES` near the top of `pet.py` if you want it more or less needy.
+</details>
 
-### Do not disturb
+<details>
+<summary><b>😢 The Attention Ladder</b></summary>
 
-Care → **😴 Make Sleep**. The pet parks, stops wandering, stops talking, and shows the occasional `💤 zzz…`. Health nudges and task prompts are held back — nothing is lost, they surface when you wake it. Alarms still ring.
+The pet tracks mood, energy, hunger and affection, all decaying over time. On top of that sits the attention ladder:
 
-Care → **☀️ Wake Up** to bring it back.
+| Ignored for | Stage | Sound | Example |
+|---|---|---|---|
+| **30 min** | Sad | `sigh` | *"Half an hour and not one click. I noticed."* |
+| **1 hour** | Angry | `oof` | *"An HOUR. A full hour! Not one click!"* |
+| **2 hours** | Crying | `sigh` | *"TWO HOURS. I thought you'd forgotten me."* |
 
-### Health nudges
+It re-expresses every 10 minutes at its current stage rather than sulking once and going quiet — the point is seeking attention. **Any** click, chat message or care action resets it to contented.
 
-Water every 5 minutes, stretch every 20, a break every 2 hours, sleep after 10 — all configurable in admin.
+Thresholds live in `NEGLECT_STAGES` at the top of `pet.py` as `(seconds, pool, sound)` tuples — retune freely.
 
-Each offers **✅ Yes, I did!** or **⏳ Later**. *Later is a snooze, not a dismissal* — it returns in 5 minutes, and the tone escalates:
+</details>
 
-> *😌 Fine, fine — I'll ask again in a bit!*
-> *🤨 That's twice now. I'm watching you.*
-> *😤 I'm a PET. Nagging is my whole job!*
+<details>
+<summary><b>💬 No-Repeat Response Engine</b></summary>
 
----
+`random.choice` on a big list repeats far sooner than people expect — with 100 lines, a repeat within 20 picks is more likely than not. Pool size alone does not fix repetition.
 
-## Admin panel
+Instead every category is shuffled into a queue and walked end to end, so each line is used exactly once before any is reused. The cursor is persisted to `storage/response_rotation.json`, so a restart doesn't send the pet back to the same handful of favourites.
 
-`http://127.0.0.1:8010/admin`
+**Measured:** 400 consecutive autonomous messages → 384 unique, nothing appearing more than twice.
 
-| Tab | What you can do |
+| Pool group | Categories |
 |---|---|
-| **Dashboard** | Live status, uptime, provider health, memory stats. |
-| **AI Providers** | Add / edit / delete providers, enable-disable, and **Test** each with a real live call. |
-| **Tasks & Reminders** | Full CRUD for tasks, reminders, events and alarms, plus the read-only **History** section. |
-| **Characters** | Enable/disable, rename, delete, switch — and choose **auto-rotate** or **keep one character**. |
-| **Memory** | What the pet has recorded about your habits. |
-| **Integrations** | Time & weather, Google Calendar, pet voice, sound effects, health-nudge intervals. |
+| **Knowledge** | cat_facts · science_facts · space_facts · world_records · ai_facts · sports_facts · tech · history_facts |
+| **Personality** | mood_happy · mood_sad · mood_excited · mood_sleepy · mood_love · mood_lonely · mood_hungry · playful · affection · wisdom · jokes · greetings · questions |
+| **Neglect** | neglect_sad · neglect_angry · neglect_cry |
+| **Care & system** | cuddle · tickle · treat · nap · party · sing · hug · tips · reminders · task_responses · error_recovery · … |
 
-Renames and character changes reach the running pet within 3 seconds — no restart.
+</details>
 
----
+<details>
+<summary><b>🧩 Content Packs</b></summary>
 
-## Optional: AI chat
-
-Without this, chat is keyword-driven and instant. With it, unmatched questions get real answers.
-
-### Local and free — Ollama
-
-```bash
-# install from https://ollama.com, then:
-ollama pull llama3.2:3b
-```
-
-Admin → **AI Providers** → the Ollama entry already exists. Set the model to exactly what `ollama list` shows, hit **Test**, done.
-
-> ⚠️ **If `OLLAMA_HOST=0.0.0.0` is set in your environment**, that's a *server bind* address — clients cannot connect to it. BLANKPET works around this by using the provider's Base URL explicitly, but if other Ollama tools fail to connect, that variable is usually why.
-
-### Hosted providers
-
-Admin → **AI Providers** → fill the form:
-
-| Field | Example |
-|---|---|
-| Name | `My OpenAI` |
-| Type | `openai` — also correct for OpenRouter, Groq, LM Studio, vLLM, llama.cpp |
-| Model | `gpt-4o-mini` |
-| Base URL | `https://api.openai.com/v1` |
-| API key | your key |
-| Priority | `1` (lower = tried first) |
-
-Providers are tried in priority order; if one fails 3 times running it's marked unhealthy and the next takes over. Keys are masked in the UI and never returned in full — leave the field blank when editing to keep the stored key.
-
----
-
-## Optional: Google Calendar
-
-Admin → **Integrations** → Google Calendar. Read-only OAuth: paste a Client ID and Secret from Google Cloud Console using redirect URI `http://127.0.0.1:8010/api/google/callback`. Events sync into the same list the pet reads. **No password is ever stored.**
-
----
-
-## Configuration files
-
-| File | Holds |
-|---|---|
-| `config/config.json` | Core settings, active persona |
-| `config/providers.json` | AI providers, priorities, models |
-| `config/pet_config.json` | Colours, size, sound and voice settings |
-| `storage/tasks.json` | Tasks (active *and* completed) |
-| `storage/reminders.json` | Reminders and alarms |
-| `storage/calendar_events.json` | Events, local and synced |
-| `storage/characters_config.json` | Enabled list, active character, renames, rotate mode |
-| `storage/world_config.json` | Location, time zone, units |
-| `storage/care_config.json` | Health-nudge intervals |
-
-`storage/` is gitignored — it's your data, not the app.
-
----
-
-## Adding your own content
-
-Drop a JSON file into `content_packs/` and the pet picks it up **without a restart**:
+Drop a JSON file into `content_packs/` — picked up **without a restart**:
 
 ```json
 {
@@ -303,29 +242,168 @@ Drop a JSON file into `content_packs/` and the pet picks it up **without a resta
 }
 ```
 
-Categories merge with the built-in pools and de-duplicate. Existing names extend that pool; new names become new pools.
+Existing category names extend that pool; new names create new pools. Duplicates are removed on merge, and a malformed pack is skipped rather than silencing the pet.
 
-**Why lines don't repeat:** `random.choice` on a big list repeats far sooner than people expect — with 100 lines, a repeat inside 20 picks is more likely than not. Instead each category is shuffled into a queue and walked end to end, so every line is used once before any is reused, and the cursor survives restarts. Measured: 400 consecutive messages produced 384 unique lines, nothing appearing more than twice.
+</details>
 
----
+<details>
+<summary><b>🤖 Hybrid AI Chat</b></summary>
 
-## Troubleshooting
+`/api/smart-answer` answers from the keyword pools when they cover the question — time, weather, jokes, task commands, greetings — typically in under 30 ms with no network call at all.
 
-| Symptom | Cause & fix |
+Only when nothing matches (the pools report their generic fallback) does it call the AI chain. On timeout (20 s) or failure it returns the canned line instead, so the pet is never silent. A silent `🤔 …` bubble appears after 900 ms so a slow local model doesn't look like a freeze.
+
+**Provider chain:** tried in priority order, health-checked every 60 s, marked unhealthy after 3 consecutive failures, with a direct-Ollama last resort.
+
+</details>
+
+<details>
+<summary><b>🎭 Characters & Sprites</b></summary>
+
+20 sprite sheets in CoPet format — 192×208 cells on an 8×9 grid, 9 animation rows: `idle · walk · jump · dance · play · sleep · eat · sad · work`.
+
+**Two modes**, chosen in Admin → Characters:
+- **Change automatically** (default) — a different enabled character every 3–6 minutes
+- **Keep one character** — stays on whichever is active; change it from a card's Switch button or the pet's own Persona menu
+
+Characters without a sprite sheet are shown with a "No artwork" badge and a disabled Switch button — the pet cannot wear what it has no art for, and says so rather than silently ignoring you.
+
+</details>
+
+<details>
+<summary><b>💧 Health Nudges</b></summary>
+
+| Nudge | Default interval |
 |---|---|
-| **Pet invisible, or a solid box** | Windows dropped the transparency key. The pet re-asserts it every 2 s; if it persists, restart. |
-| **Character won't switch** | It has no sprite sheet — those show a greyed-out Switch button and a "No artwork" badge. |
-| **"Address already in use"** | Another copy is running. Left-click the pet → Stop Pet, or kill the `python pet.py` process. |
-| **No sound** | Check Mute in the pet menu *and* the sound toggle in admin — they're separate. |
-| **"I can't see outside yet"** | No location set. Admin → Integrations → Time & Weather → search your city. |
-| **AI replies never arrive** | Admin → AI Providers → **Test**. It reports the real reason: no key, key rejected, unreachable, or model not installed. |
-| **Pet freezes briefly** | Shouldn't happen — every network call runs off the UI thread. If it does, check `storage/blankpet.log`. |
+| 💧 Water | 5 minutes |
+| 🪑 Stretch | 20 minutes |
+| ☕ Break | 2 hours |
+| 😴 Sleep | 10 hours |
 
-Logs: `storage/blankpet.log` (rotated, 5 MB × 3) and `debug.log` for render faults.
+All configurable in Admin → Integrations. Each offers **✅ Yes, I did!** or **⏳ Later** — and Later is a 5-minute snooze, never a dismissal. Ignoring the prompt counts as Later too. Consecutive skips escalate the tone from *"Fine, fine — I'll ask again in a bit!"* to *"😹 7 skips. Should I just move in permanently?"*
+
+</details>
 
 ---
 
-## Architecture
+## 📖 User Manual
+
+**Left-click** the pet for the menu. **Drag** to reposition. It wanders on its own and always stays clear of the taskbar.
+
+| Menu | Contents |
+|---|---|
+| **Chat with me…** | Small input box; the answer appears in the speech bubble |
+| **Greet!** | Say hello |
+| **Tasks & Reminders** | Add Task · Set Reminder · Add Event · Set Alarm · Show lists |
+| **Care** | Make Sleep · Cuddle · Tickle · Treat · Nap · Party · Sing · Hug |
+| **Persona** | Switch character (only enabled ones that have artwork) |
+| **Mute / Unmute** | Silences sound effects and voice |
+| **Open Admin** | Opens the panel in your browser |
+| **Stop Pet** | Quits |
+
+**Things you can say in chat:** *"what time is it"* · *"what's the weather"* · *"is it raining"* · *"tell me a joke"* · *"how are you"* · *"what can you do"* · *"add task buy milk"* · *"remind me to call mum"*
+
+---
+
+## 🖥 Admin Panel
+
+**<http://127.0.0.1:8010/admin>**
+
+| Tab | What you can do |
+|---|---|
+| **Dashboard** | Live status, uptime, provider health, memory stats |
+| **AI Providers** | Add / edit / delete providers, enable-disable, and **Test** each with a real live call |
+| **Tasks & Reminders** | Full CRUD for tasks, reminders, events and alarms, plus the read-only **History** section |
+| **Characters** | Enable/disable, rename, delete, switch — and choose auto-rotate or keep-one |
+| **Memory** | What the pet has recorded about your habits |
+| **Integrations** | Time & weather, Google Calendar, pet voice, sound effects, health-nudge intervals |
+
+Renames, character switches and mode changes reach the running pet within 3 seconds — no restart.
+
+---
+
+## 🔒 Security
+
+BLANKPET is designed for **single-user, local-first** operation.
+
+- 🌐 **Localhost-only binding** — the API listens on `127.0.0.1:8010` and is never exposed to the network
+- 🚫 **Zero telemetry** — no analytics, no phone-home. The only outbound calls are the weather API, optional Google Calendar, and any AI provider you configure yourself
+- 🔑 **API keys masked** — never returned in full by the API; saving the provider form with a blank key keeps the stored one rather than overwriting it with a mask
+- 🗝 **No passwords stored** — Google Calendar uses read-only OAuth; only a refresh token is kept
+- 📁 **Your data stays yours** — `storage/` (tasks, history, memory, settings, OAuth tokens) is gitignored and never published
+- 🧹 **Credential hygiene** — `.env`, `*.pem`, `*.key`, `credentials.json`, `token.json` and local deployment scripts are gitignored by default
+- 📜 **Rotating logs** — `storage/blankpet.log` capped at 5 MB × 3; render diagnostics rate-limited to one line per minute with a 512 KB ceiling, so a persistent fault cannot fill your disk overnight
+- 🧊 **Single-instance lock** — a second launch shuts the first down cleanly instead of orphaning a server on the port
+
+See [SECURITY.md](SECURITY.md) for the threat model and how to report an issue.
+
+---
+
+## 🧪 Testing
+
+A 30-check functional audit covers every admin section and API surface:
+
+```bash
+venv\Scripts\python.exe audit.py
+```
+
+**30/30 pass** — task lifecycle (create → complete → history → purge → reopen), reminder and event lifecycles, alarm creation and validation, character list / switch / mode toggle, weather freshness and city search, chat latency and AI fall-through, provider CRUD and validation, live provider probes, and every config endpoint.
+
+---
+
+## 📍 Where to Update
+
+| You're changing… | Edit this | Notes |
+|---|---|---|
+| **Pet behaviour, menus, animation** | `pet.py` | Single file — window, animation loop, menus, all local state |
+| **API routes, weather, providers** | `main.py` | ~70 FastAPI routes |
+| **AI provider chain** | `brain/llm.py` | Priority, health checks, failover, per-type dispatch |
+| **Instant chat answers** | `quick_answers.py` | `SMART_ANSWERS` list, checked before any pool lookup |
+| **What the pet says** | `content_packs/*.json` | No code change; hot-reloaded |
+| **Rotation / merge logic** | `response_pool.py` | The no-repeat engine |
+| **Attention thresholds** | `pet.py` → `NEGLECT_STAGES` | `(seconds, pool, sound)` tuples |
+| **Health-nudge intervals** | Admin → Integrations | Or `storage/care_config.json` |
+| **Sprite drawing** | `pet_sprite_renderer.py` · `sprite_renderer.py` | Sheet loading and frame extraction |
+| **Admin UI** | `admin/index.html` | Entire panel, single file |
+| **Version bump** | `README.md` badge + `CHANGELOG.md` | Both must move together |
+
+### ⚠️ Design rules that must not be broken
+
+These were each learned by shipping the bug first:
+
+1. **Never mutate `pet.state` from a click handler.** Any state change during animation causes visible frame drops. Queue a request the animation loop consumes instead.
+2. **Never make a network call on the Tkinter thread.** Use a worker thread plus `root.after()`. A blocking call here freezes the pet mid-animation and leaves an empty transparent window on screen.
+3. **Per-row animation frame counts are fixed** (`ANIMATION_FRAME_COUNTS`). Changing them makes sprites vanish on blank frames.
+4. **Do not clear the sprite cache on character change.** That causes flicker.
+
+---
+
+## 📡 API Reference
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/health` | GET | Liveness probe |
+| `/api/status` | GET | Personas, provider health, memory stats, uptime |
+| `/api/tasks` | GET · POST | Active tasks, reminders and events / create a task |
+| `/api/tasks/{id}/complete` · `/reopen` | POST | Archive to history / pull back out |
+| `/api/history` | GET | Everything finished or past, newest first |
+| `/api/reminders` · `/api/events` | POST · DELETE | Create / purge |
+| `/api/reminders/{id}/dismiss` · `/api/events/{id}/dismiss` | POST | Mark handled |
+| `/api/alarms` | POST | Create a countdown timer |
+| `/api/smart-answer?q=` | GET | Hybrid reply — canned first, AI when unmatched |
+| `/api/weather` | GET | Cached reading, auto-refreshed |
+| `/api/world-config` | GET · PUT | Location, time zone, units, provider |
+| `/api/world/geocode?q=` | GET | Free city search |
+| `/api/characters/enabled` · `/list` | GET | Enabled set, active, rotate mode, custom names |
+| `/api/characters/{key}/switch` · `/toggle` · `/rename` | POST · PUT | Character management |
+| `/api/characters/auto-cycle` | POST | Rotate vs pin one character |
+| `/admin/providers` | GET · POST | List / add an AI provider |
+| `/admin/providers/{id}` | PUT · DELETE | Edit / remove |
+| `/admin/providers/{id}/probe` | GET | **Live** reachability + model check |
+
+---
+
+## 🏗 Architecture
 
 ```
 pet.py                  Tkinter window, animation loop, menus, all local state
@@ -335,23 +413,39 @@ quick_answers.py        Instant keyword answers (time, weather, jokes, commands)
 response_pool.py        Merged content pools + no-repeat rotation
 sprite_renderer.py      Sprite sheet loading and frame extraction
 pet_sprite_renderer.py  Canvas drawing
+voice_presets.py        Sound-name → file mapping, TTS voice presets
 content_packs/*.json    Droppable content
 admin/index.html        The entire admin panel, single file
+storage/                Your data — gitignored
 ```
 
-**Design rules that matter** — learned the hard way, please keep them:
+---
 
-- The animation loop is sacred. Never mutate `pet.state` from a click handler.
-- Never make a network call on the Tkinter thread. Use a worker plus `root.after()`.
-- Per-row animation frame counts are fixed. Changing them makes sprites vanish.
-- Don't clear the sprite cache on character change — that causes flicker.
+## 🤖 Built With AI
+
+BLANKPET was developed **entirely** using **[Claude Code](https://claude.com/claude-code)** — no manual coding. Every component, from the Tkinter animation loop to the FastAPI backend and the single-file admin panel, was built through AI-assisted development.
+
+The bug fixes in [CHANGELOG.md](CHANGELOG.md) are worth reading as a record of what that process actually looks like: each one is a root cause found by instrumenting a running program, not a guess.
 
 ---
 
-## Licence
+## 📜 License
 
-Personal project. Sprite sheets are CoPet-format assets; check their own licensing before redistributing.
+Dual-licensed under your choice of:
+
+- [MIT License](LICENSE) — permissive, simple
+- [Apache License 2.0](LICENSE-APACHE) — explicit patent grant
+
+**Note:** sprite sheets in `assets/pets/` are third-party CoPet-format assets and are **not** covered by these licenses. Check their original licensing before redistributing.
 
 ---
 
-*Built for people who need a small creature to remind them to drink water.* 🐾
+## 🌟 Star History
+
+If BLANKPET keeps you hydrated and on schedule, consider giving it a ⭐ on GitHub — it helps others discover the project.
+
+<div align="center">
+
+**[⬆ Back to Top](#blankpet-subv300sub)**
+
+</div>

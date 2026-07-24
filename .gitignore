@@ -27,3 +27,24 @@ admin/*.broken
 admin/*.dup
 admin/clean.html
 *.bloated-*
+
+# Reference repos studied during development - not part of the app
+sources/
+SOURCES-ANALYSIS.md
+
+# Superseded dev notes and dead files - kept locally, not published
+AI
+voice.py
+seed_demo.py
+seed.bat
+CHANGES-v2.0.md
+FEATURES-COMPLETE.md
+FINAL-STATUS.md
+GUIDE.md
+IMPLEMENTATION-COMPLETE.md
+IMPLEMENTATION-PLAN.md
+MESSAGE-DURATION-FIX.md
+NOW-READY-FIXED.md
+PET-PERSONALIZATION.md
+READY-TO-RUN.md
+STARTUP-AUTO-BROWSER.md
