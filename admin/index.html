@@ -83,9 +83,30 @@ main { margin-left: 220px; flex: 1; padding: 30px 36px; max-width: 1100px; }
     <div class="tab" id="tab-providers">
       <div class="header"><h2>AI Providers</h2><p>LLM providers with automatic failover</p></div>
       <div class="card">
+        <h3>💬 Pet chat mode</h3>
+        <p style="font-size:12px;color:#7878a0;margin-bottom:14px">
+          Time, weather, jokes, greetings and task commands are always answered instantly on this machine — this setting
+          only controls what happens to questions those built-in answers don't cover.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:#c0c0d0">
+            <input type="radio" name="chat-mode" id="chat-mode-local" value="local" onchange="saveChatMode()" style="width:18px;height:18px;margin-top:2px">
+            <span><strong>⚡ Instant replies only</strong> <span style="color:#7878a0">(default — no API needed)</span><br>
+            <span style="font-size:12px;color:#7878a0">Everything answered from the pet's own 1,200+ lines. Nothing ever leaves this machine. Unmatched questions get a friendly generic reply.</span></span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:#c0c0d0">
+            <input type="radio" name="chat-mode" id="chat-mode-ai" value="ai" onchange="saveChatMode()" style="width:18px;height:18px;margin-top:2px">
+            <span><strong>🤖 Use AI for chat</strong><br>
+            <span style="font-size:12px;color:#7878a0">Unmatched questions go to a provider below and get a real answer. Takes a few seconds instead of milliseconds. With a hosted provider those messages leave your machine; with local Ollama they don't.</span></span>
+          </label>
+        </div>
+        <div id="chat-mode-status" style="font-size:12px;color:#7878a0;margin-top:12px;min-height:16px"></div>
+      </div>
+      <div class="card">
+        <h3>🔌 Providers</h3>
         <p style="font-size:12px;color:#7878a0;margin-bottom:14px">
           Tried in priority order (1 = first). If one fails 3 times it's marked unhealthy and the next takes over.
-          The pet only reaches these when its instant keyword answers don't cover your message.
+          These are only used when <strong>Use AI for chat</strong> is selected above.
         </p>
         <div id="provider-list"></div>
       </div>
@@ -322,7 +343,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 
 function loadTab(tab) {
   if (tab === 'dashboard') loadDashboard();
-  else if (tab === 'providers') loadProviders();
+  else if (tab === 'providers') { loadChatMode(); loadProviders(); }
   else if (tab === 'tasks') loadTasks();
   else if (tab === 'characters') loadCharacters();
   else if (tab === 'memory') loadMemory();
@@ -605,6 +626,43 @@ async function toggleProvider(id, enable) {
     await fetch(API + '/admin/providers/' + id + '/toggle', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({enabled: enable}) });
     loadProviders();
   } catch (e) {}
+}
+
+// ── Chat mode ───────────────────────────────────────────────────────────────
+// Local-only by default. When AI is on we also warn if no provider can actually
+// serve it, otherwise the setting looks active while every question quietly
+// falls back to the canned reply.
+async function loadChatMode() {
+  try {
+    const d = await (await fetch(API + '/api/chat-config')).json();
+    const useAi = !!(d.config || {}).use_ai;
+    document.getElementById('chat-mode-local').checked = !useAi;
+    document.getElementById('chat-mode-ai').checked = useAi;
+    const healthy = d.healthy_providers || [];
+    const status = document.getElementById('chat-mode-status');
+    if (!useAi) {
+      status.style.color = '#7878a0';
+      status.textContent = 'Fully offline. No provider is contacted for any message.';
+    } else if (healthy.length) {
+      status.style.color = '#22c55e';
+      status.textContent = `✓ Unmatched questions go to: ${healthy.join(', ')}`;
+    } else {
+      status.style.color = '#f59e0b';
+      status.textContent = '⚠ AI is on but no provider is healthy — questions will still get the generic reply. Add or Test a provider below.';
+    }
+  } catch (e) {}
+}
+
+async function saveChatMode() {
+  const useAi = document.getElementById('chat-mode-ai').checked;
+  document.getElementById('chat-mode-status').textContent = 'Saving...';
+  try {
+    await fetch(API + '/api/chat-config', {method: 'PUT', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({use_ai: useAi})});
+    loadChatMode();
+  } catch (e) {
+    document.getElementById('chat-mode-status').textContent = 'Save failed — is the pet running?';
+  }
 }
 
 // Sensible defaults per type, so adding a provider is mostly picking and naming.

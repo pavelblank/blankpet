@@ -181,6 +181,23 @@ for q, expect_local in [('what time is it', True), ("what's the weather", True),
         return d.get('engine') == 'local' and bool(d.get('answer')), f"{ms}ms [{d.get('engine')}] {str(d.get('answer'))[:46]}"
     check('Chat', f'"{q}" -> instant', chat)
 
+def chat_mode_toggle():
+    """The Instant/AI switch must round-trip and must actually gate the AI call."""
+    _, before = call('/api/chat-config')
+    original = bool(before['config'].get('use_ai'))
+
+    call('/api/chat-config', 'PUT', {'use_ai': False})
+    _, off = call('/api/smart-answer?q=' + urllib.parse.quote('explain entropy briefly'))
+    local_only = off.get('engine') == 'local' and off.get('ai_disabled') is True
+
+    call('/api/chat-config', 'PUT', {'use_ai': True})
+    _, on = call('/api/chat-config')
+    flipped = on['config']['use_ai'] is True
+
+    call('/api/chat-config', 'PUT', {'use_ai': original})
+    return local_only and flipped, f'instant-mode blocks AI={local_only} toggle={flipped} (restored to use_ai={original})'
+check('Chat', 'chat mode switch gates the AI path', chat_mode_toggle)
+
 def chat_fallthrough():
     t0 = time.time()
     _, d = call('/api/smart-answer?q=' + urllib.parse.quote('explain quantum entanglement in one line'))

@@ -10,6 +10,12 @@ The release that turned a cute animation into something that actually manages yo
 
 ### ✨ Added
 
+**Pet chat mode (explicit AI opt-in)**
+- New **⚡ Instant replies only** (default) vs **🤖 Use AI for chat** switch in Admin → AI Providers.
+- Previously the pet used AI whenever any provider happened to be healthy, so you could not tell which mode you were in and an unmatched question could suddenly take several seconds.
+- Instant mode guarantees no provider is contacted for any message. `GET /api/chat-config` also reports healthy providers, so the panel warns when AI is on but nothing can serve it.
+- New `GET`/`PUT /api/chat-config`; stored in `storage/chat_config.json`.
+
 **Task follow-up lifecycle**
 - 15-minute heads-up before a task is due, then a **Done / Not yet** prompt.
 - "Not yet" snoozes for an hour, then asks again — and keeps returning on later days until the task is finished.

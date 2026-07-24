@@ -45,15 +45,26 @@ There is an **AI Providers** page in the admin panel, and that confuses people, 
 
 So the **only** thing a provider adds is better answers to questions the built-in pools don't cover. Everything else — every feature this pet exists for — runs without one.
 
-**Three ways to handle that, all valid:**
+**You choose explicitly.** Admin → **AI Providers** → *Pet chat mode*:
 
-1. **Do nothing.** Chat still answers the useful stuff instantly. Open-ended questions get a generic-but-friendly reply. This is the default and needs no setup.
-2. **Install [Ollama](https://ollama.com)** — free, local, still no account and no key, nothing leaves your machine. This is the recommended option if you want real conversation.
-3. **Add a hosted key** (OpenAI, Gemini, Claude, OpenRouter) if you want stronger answers and don't mind those messages going to that provider.
+| Mode | Behaviour |
+|---|---|
+| **⚡ Instant replies only** *(default)* | Everything answered from the pet's own 1,200+ lines. **Nothing ever leaves this machine.** Unmatched questions get a friendly generic reply. No provider is contacted for any message. |
+| **🤖 Use AI for chat** | Unmatched questions go to a provider and get a real answer — seconds instead of milliseconds. |
 
-> ⚠️ **Privacy note:** with option 3, questions the local pools don't answer are sent to that provider. Options 1 and 2 send nothing anywhere. The weather lookup is the only other outbound call, and it transmits coordinates only — no personal data, no key.
+BLANKPET ships in **Instant** mode, so a fresh install is fully offline until you deliberately turn AI on. If you switch it on without a healthy provider, the panel warns you rather than silently doing nothing.
 
-The keyword layer always runs **first** regardless. Even with a provider configured, *"what time is it"* is answered locally in ~20 ms and never costs a request.
+**Three ways to handle it, all valid:**
+
+1. **Leave it on Instant.** Chat still answers the useful stuff immediately. No setup at all.
+2. **Install [Ollama](https://ollama.com)** and switch to AI mode — free, local, still no account and no key, and nothing leaves your machine. Recommended if you want real conversation.
+3. **Add a hosted key** (OpenAI, Gemini, Claude, OpenRouter) for stronger answers, accepting that those messages go to that provider.
+
+> ⚠️ **Privacy:** only option 3 sends anything off your machine, and only for questions the local pools didn't answer. The weather lookup is the sole other outbound call — coordinates only, no personal data, no key.
+
+The keyword layer always runs **first** regardless of mode. Even with AI on, *"what time is it"* is answered locally in a few milliseconds and never costs a request.
+
+Measured on this machine: `"what time is it"` → **3 ms** local in both modes; `"why is the sky blue"` → **31 ms** generic reply in Instant mode, **8.6 s** real answer via local Ollama in AI mode.
 
 ---
 
@@ -312,7 +323,7 @@ All configurable in Admin → Integrations. Each offers **✅ Yes, I did!** or *
 | Tab | What you can do |
 |---|---|
 | **Dashboard** | Live status, uptime, provider health, memory stats |
-| **AI Providers** | Add / edit / delete providers, enable-disable, and **Test** each with a real live call |
+| **AI Providers** | **Pet chat mode** (instant-only vs use AI), plus add / edit / delete providers, enable-disable, and **Test** each with a real live call |
 | **Tasks & Reminders** | Full CRUD for tasks, reminders, events and alarms, plus the read-only **History** section |
 | **Characters** | Enable/disable, rename, delete, switch — and choose auto-rotate or keep-one |
 | **Memory** | What the pet has recorded about your habits |
@@ -341,13 +352,13 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report an issue.
 
 ## 🧪 Testing
 
-A 30-check functional audit covers every admin section and API surface:
+A 31-check functional audit covers every admin section and API surface:
 
 ```bash
 venv\Scripts\python.exe audit.py
 ```
 
-**30/30 pass** — task lifecycle (create → complete → history → purge → reopen), reminder and event lifecycles, alarm creation and validation, character list / switch / mode toggle, weather freshness and city search, chat latency and AI fall-through, provider CRUD and validation, live provider probes, and every config endpoint.
+**31/31 pass** — task lifecycle (create → complete → history → purge → reopen), reminder and event lifecycles, alarm creation and validation, character list / switch / mode toggle, weather freshness and city search, chat latency and AI fall-through, provider CRUD and validation, live provider probes, and every config endpoint.
 
 ---
 

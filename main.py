@@ -1283,6 +1283,45 @@ async def quick_answer(q: str = ""):
     reply, source = quick_answers.answer(q)
     return {"answer": reply, "source": source, "query": q}
 
+CHAT_CONFIG_FILE = "chat_config.json"
+
+# Local-only by default. The pet is fully useful without AI, and opting in should
+# be a deliberate choice: turning it on means unmatched questions leave the
+# machine (unless the provider is a local Ollama) and can take seconds instead of
+# milliseconds.
+DEFAULT_CHAT_CONFIG = {"use_ai": False}
+
+def load_chat_config() -> dict:
+    cfg = dict(DEFAULT_CHAT_CONFIG)
+    cfg.update(_read_json_file(CHAT_CONFIG_FILE, {}) or {})
+    return cfg
+
+@app.get("/api/chat-config")
+async def get_chat_config():
+    cfg = load_chat_config()
+    # Report whether AI could actually answer, so the admin page can warn when
+    # the mode is on but nothing is able to serve it.
+    providers = []
+    try:
+        manager = getattr(getattr(blankpet, "brain", None), "provider", None)
+        providers = [p for p in (manager.get_status() if manager else []) if p.get("healthy")]
+    except Exception:
+        pass
+    return {"config": cfg, "healthy_providers": [p["name"] for p in providers]}
+
+@app.put("/api/chat-config")
+async def put_chat_config(request: Request):
+    try:
+        body = await request.json()
+        cfg = load_chat_config()
+        if "use_ai" in body:
+            cfg["use_ai"] = bool(body["use_ai"])
+        _write_json_file(CHAT_CONFIG_FILE, cfg)
+        return {"success": True, "config": cfg}
+    except Exception as e:
+        logger.error(f"Error saving chat config: {e}")
+        return {"success": False, "error": str(e)}
+
 @app.get("/api/smart-answer")
 async def smart_answer(q: str = "", allow_llm: bool = True):
     """Hybrid reply: canned when the keyword pools cover it, AI when they don't.
@@ -1297,8 +1336,14 @@ async def smart_answer(q: str = "", allow_llm: bool = True):
     line is returned instead, so the pet always says something."""
     import quick_answers
     reply, source = quick_answers.answer(q)
+    # `source == "questions"` is the pools' own "nothing matched" fallback — the
+    # only case where asking an AI is worth the wait. Everything else is answered
+    # locally whether or not AI is enabled, so the common path never costs a
+    # request.
     if source != "questions" or not allow_llm or not q.strip():
         return {"answer": reply, "source": source, "engine": "local", "query": q}
+    if not load_chat_config().get("use_ai"):
+        return {"answer": reply, "source": source, "engine": "local", "ai_disabled": True, "query": q}
 
     llm = getattr(getattr(blankpet, "brain", None), "llm", None)
     if not llm or not hasattr(llm, "chat"):

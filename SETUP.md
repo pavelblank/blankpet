@@ -101,9 +101,20 @@ That fills in latitude, longitude and time zone in one click. Pick °C or °F an
 
 ---
 
-## 7. Configure AI (optional)
+## 7. Configure AI (optional — skip this and everything still works)
 
 Chat works out of the box from local keyword pools — time, weather, jokes, task commands, greetings. Adding a provider only affects questions those pools don't cover.
+
+### Pick a chat mode first
+
+**Admin → AI Providers → Pet chat mode:**
+
+| Mode | Behaviour |
+|---|---|
+| **⚡ Instant replies only** *(default)* | Everything answered locally. No provider is contacted for any message — fully offline. |
+| **🤖 Use AI for chat** | Unmatched questions go to your provider chain and get a real answer. |
+
+BLANKPET ships in **Instant** mode. The rest of this step only matters if you want to switch to AI mode. If you turn AI on without a working provider the panel warns you, and chat quietly keeps using the local replies — it never breaks.
 
 ### Local and free — Ollama
 
@@ -205,4 +216,4 @@ C:\path\to\blankpet\venv\Scripts\pythonw.exe  pet.py
 venv\Scripts\python.exe audit.py
 ```
 
-Runs 30 functional checks across tasks, reminders, events, alarms, characters, weather, chat, providers and config. Expect **30/30**.
+Runs 31 functional checks across tasks, reminders, events, alarms, characters, weather, chat, providers and config. Expect **31/31**.
